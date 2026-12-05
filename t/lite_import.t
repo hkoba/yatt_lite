@@ -17,7 +17,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { do "$FindBin::Bin/t_lib.pl" }
+use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::Kantan;
@@ -294,9 +294,13 @@ END
 describe "on-memory (data) vfs", sub {
   my $yatt = YATT::Lite->new(
     app_ns => "TestImportData",
+    # Note: The name of an on-memory template appears as a filename in
+    # the generated code (#line 1 "memlib"). Do not use a name of an
+    # existing directory like "lib": Devel::Cover (runtests.zsh -C)
+    # tries to read it for MD5 digest and dies.
     vfs => [data => {
-      lib => "<!yatt:widget w>\nfrom lib\n",
-      child => qq{<!yatt:import [w]="lib">\n<yatt:w/>\n},
+      memlib => "<!yatt:widget w>\nfrom lib\n",
+      child => qq{<!yatt:import [w]="memlib">\n<yatt:w/>\n},
     }],
   );
 
