@@ -28,10 +28,18 @@ sub untaint_any {$_[0] =~ m{(.*)}s and $1}
 # Note: $FindBin::Bin is intentionally left tainted. Tests must not hide
 # the taint of paths which real apps (app.psgi) would pass to YATT::Lite.
 #
+# Perl refuses to run a subprocess when PATH has a directory which is
+# writable by group or others ("Insecure directory in $ENV{PATH}"), and
+# perl itself may be installed in such a directory (ex. tool cache of CI
+# runners). So such directories are dropped. Then `env perl` may not find
+# the perl which runs the tests, so tests must run scripts as
+# `$^X script` rather than relying on their #! line.
+#
 if (${^TAINT}) {
   my %dup;
-  $ENV{PATH} = join ":", grep {-d $_ and not $dup{$_}++}
-    dirname(untaint_any($^X)), qw(/usr/local/bin /usr/bin /bin);
+  $ENV{PATH} = join ":", grep {
+    -d $_ and not $dup{$_}++ and not ((stat(_))[2] & 022)
+  } dirname(untaint_any($^X)), qw(/usr/local/bin /usr/bin /bin);
   $^X = untaint_any($^X);
   delete @ENV{qw(IFS CDPATH ENV BASH_ENV)};
 }

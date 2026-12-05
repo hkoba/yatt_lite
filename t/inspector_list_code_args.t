@@ -129,7 +129,8 @@ SKIP: {
     unless [File::Spec->splitdir($distDir)]->[-1] eq "YATT";
 
   my $cmd = Test::Command->new(cmd => [
-    "$distDir/Lite/Inspector.pm",
+    # (Not via #! line. PATH may not have this perl under perl -T)
+    $^X, "$distDir/Lite/Inspector.pm",
     "--dir=$app",
     "--output=tsv",
     "list_code_args",
@@ -144,7 +145,8 @@ SKIP: {
 
   # command specific options and global options after the command name
   $cmd = Test::Command->new(cmd => [
-    "$distDir/Lite/Inspector.pm",
+    # (Not via #! line. PATH may not have this perl under perl -T)
+    $^X, "$distDir/Lite/Inspector.pm",
     "--dir=$app",
     "list_code_args",
     "--type=expr",

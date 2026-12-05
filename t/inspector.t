@@ -223,7 +223,8 @@ SKIP: {
 
 {
   my $list_widgets = Test::Command->new(cmd => [
-    "$distDir/Lite/Inspector.pm",
+    # (Not via #! line. PATH may not have this perl under perl -T)
+    $^X, "$distDir/Lite/Inspector.pm",
     "--dir=$distDir/samples/basic/1/",
     "list_widgets",
   ]);
@@ -297,7 +298,8 @@ SKIP: {
 
 {
   my $list_entities = Test::Command->new(cmd => [
-    "$distDir/Lite/Inspector.pm",
+    # (Not via #! line. PATH may not have this perl under perl -T)
+    $^X, "$distDir/Lite/Inspector.pm",
     "--dir=$distDir/samples/more/1/",
     "list_entities",
   ]);

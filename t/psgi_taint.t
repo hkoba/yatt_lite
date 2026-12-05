@@ -6,6 +6,10 @@
 #
 # The -T on the first line makes this test always run under taint mode,
 # even in normal `prove` (which honors it).
+#
+# yath (Test2::Harness) honors it too, but its stream formatter dies with
+# "Insecure dependency in open" under -T. So tell it to use TAP for this test:
+# HARNESS-NO-STREAM
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
