@@ -67,3 +67,7 @@ jobs:
           perl ./cpm install -g --show-build-log-on-failure --with-recommends --with-test --cpanfile=$cpanfile
       - name: Run Tests
         run: PERL=$(which perl) lib/YATT/t/runtests.zsh
+      - name: Run Tests in taint mode (perl -T)
+        # One perl is enough to keep the taint mode support from regressing.
+        if: ${{ matrix.perl-version == '5.42' && !matrix.threaded }}
+        run: PERL=$(which perl) lib/YATT/t/runtests.zsh -T
