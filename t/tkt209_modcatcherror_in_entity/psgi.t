@@ -3,7 +3,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { local @_ = "$FindBin::Bin/.."; do "$FindBin::Bin/../t_lib.pl" }
+use FindBin; BEGIN { local @_ = "$FindBin::Bin/.."; do(($FindBin::Bin =~ m{(.*)}s)[0] . "/../t_lib.pl") }
 #----------------------------------------
 use utf8;
 
@@ -25,7 +25,7 @@ BEGIN {
 
 #========================================
 
-use lib "$FindBin::Bin/lib";
+use lib ($FindBin::Bin =~ m{(.*)}s)[0] . "/lib"; # (untaint for perl -T)
 
 {
   my $client = do {

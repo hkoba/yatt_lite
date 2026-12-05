@@ -12,7 +12,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { do "$FindBin::Bin/t_lib.pl" }
+use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
@@ -92,7 +92,7 @@ MY->mkfile_may_wait
 use strict;
 use warnings;
 use FindBin;
-use lib "$FindBin::Bin/lib";
+use lib ($FindBin::Bin =~ m{(.*)}s)[0] . "/lib"; # (untaint for perl -T)
 use YATT::Lite::WebMVC0::SiteApp -as_base;
 {
   my $SITE = MY->load_factory_for_psgi

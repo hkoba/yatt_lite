@@ -18,7 +18,23 @@ if (not -e "$FindBin::Bin/t_lib.pl" and not defined $_[0]) {
 }
 
 use File::Basename;
-sub untaint_any {$_[0] =~ m{(.*)} and $1}
+sub untaint_any {$_[0] =~ m{(.*)}s and $1}
+
+#
+# Under taint mode (perl -T, t/runtests.zsh -T), running a subprocess
+# needs a clean environment and untainted $^X. The directory of $^X comes
+# first in PATH so that
+# `#!/usr/bin/env perl` scripts run under the perl which runs the tests.
+# Note: $FindBin::Bin is intentionally left tainted. Tests must not hide
+# the taint of paths which real apps (app.psgi) would pass to YATT::Lite.
+#
+if (${^TAINT}) {
+  my %dup;
+  $ENV{PATH} = join ":", grep {-d $_ and not $dup{$_}++}
+    dirname(untaint_any($^X)), qw(/usr/local/bin /usr/bin /bin);
+  $^X = untaint_any($^X);
+  delete @ENV{qw(IFS CDPATH ENV BASH_ENV)};
+}
 use base qw/File::Spec/;
 
 my (@libdir);

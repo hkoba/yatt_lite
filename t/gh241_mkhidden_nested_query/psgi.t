@@ -3,7 +3,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { local @_ = "$FindBin::Bin/.."; do "$FindBin::Bin/../t_lib.pl" }
+use FindBin; BEGIN { local @_ = "$FindBin::Bin/.."; do(($FindBin::Bin =~ m{(.*)}s)[0] . "/../t_lib.pl") }
 #----------------------------------------
 use utf8;
 
@@ -30,7 +30,9 @@ BEGIN {
   # param_test.yatt prints :param(.foo[]) (an ARRAY) via escape(), which
   # dumps references only with HTDEBUG_DUMP (or in development).
   $ENV{HTDEBUG_DUMP} = 1; # not local: Test::Spec runs the blocks later
-  my $app = Plack::Util::load_psgi "$FindBin::Bin/app/app.psgi";
+  my $app = Plack::Util::load_psgi(
+    ($FindBin::Bin =~ m{(.*)}s)[0] . "/app/app.psgi" # untaint for perl -T
+  );
   my $test = Plack::Test->create($app);
 
   describe ":param(.foo[]), :param(.foo)", sub {

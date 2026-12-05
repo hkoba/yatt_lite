@@ -3,14 +3,14 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; my $dist; BEGIN { local @_ = "$FindBin::Bin/.."; ($dist) = do "$FindBin::Bin/../t_lib.pl" }
+use FindBin; my $dist; BEGIN { local @_ = "$FindBin::Bin/.."; ($dist) = do(($FindBin::Bin =~ m{(.*)}s)[0] . "/../t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
 
 use YATT::Lite::Test::TestUtil;
 use YATT::Lite::Util qw(dict_sort rootname read_file);
-my $func = rootname(basename($0));
+my ($func) = rootname(basename($0)) =~ m{^(\w+)\z}; # (untaint for perl -T)
 my $script = "$dist/scripts/yatt.$func";
 
 unless (-r $script) {
@@ -21,7 +21,7 @@ unless ($^O =~ /^MSWin/ or -x $script) {
 }
 
 $ENV{LANG} = "C"; # To avoid Wide char in $!
-chdir($FindBin::Bin) or die "Can't chdir: $!"; # To avoid reading outer app.psgi.
+chdir(($FindBin::Bin =~ m{(.*)}s)[0]) or die "Can't chdir: $!"; # To avoid reading outer app.psgi.
 
 {
   my $fn = "genperl.ytmpl/1/public/index.yatt";

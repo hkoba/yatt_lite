@@ -53,7 +53,9 @@ sub enter {
   unless (defined $tests->{dir}) {
     croak "dir is undef";
   }
-  chdir $tests->{dir} or die "Can't chdir to '$tests->{dir}': $!";
+  # (dir is given by the test author. Untaint it for perl -T)
+  my ($dir) = $tests->{dir} =~ m{(.*)}s;
+  chdir $dir or die "Can't chdir to '$dir': $!";
 }
 
 sub test_plan {
@@ -68,7 +70,10 @@ sub test_plan {
 	return skip_all => "FILE $fn is not readable"
       }
     }
-    foreach my $req (lexpand($file->{REQUIRE})) {
+    foreach my $spec (lexpand($file->{REQUIRE})) {
+      # (REQUIRE comes from a test data file. Untaint it for perl -T)
+      my ($req) = $spec =~ m{^\s*((?:\w|::)+)\s*\z}
+        or die "Invalid module name in REQUIRE: $spec";
       unless (eval qq{require $req}) {
 	return skip_all => "$req is not installed.";
       }

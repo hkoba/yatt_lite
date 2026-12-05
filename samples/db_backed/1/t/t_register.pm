@@ -23,6 +23,7 @@ use YATT::Lite::Util qw(lexpand read_file);
 
 sub do_test {
   my ($pack, $app_root, %opts) = @_;
+  ($app_root) = $app_root =~ m{(.*)}s; # (untaint for perl -T)
 
   # XXX: Should directly read 1-basic.xhf first paragraph.
   foreach my $mod (qw(Plack

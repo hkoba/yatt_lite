@@ -2,8 +2,6 @@ package
   YATT::t::t_preload;
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin;
-BEGIN { do "$FindBin::Bin/t_lib.pl" }
 
 #
 # Without these preloading, some tests failed under Devel::Cover

@@ -6,7 +6,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { do "$FindBin::Bin/t_lib.pl" }
+use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
@@ -31,9 +31,9 @@ my $app = untaint_any("$dist/samples/basic/1");
 # Returns (exit status, stdout, stderr)
 sub run_script {
   my ($dir, $script, @args) = @_;
-  my $cwd = getcwd;
+  my $cwd = (getcwd() =~ m{(.*)}s)[0];
   chdir($dir) or die "Can't chdir to $dir: $!";
-  my @opts = split " ", $ENV{HARNESS_PERL_SWITCHES} // '';
+  my @opts = split " ", (($ENV{HARNESS_PERL_SWITCHES} // '') =~ m{(.*)}s)[0];
   my $pid = open3(my $in, my $out, my $err = gensym
                   , $^X, @opts, "$dist/scripts/$script", @args);
   close $in;

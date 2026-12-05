@@ -3,7 +3,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { do "$FindBin::Bin/t_lib.pl" }
+use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::Kantan;
@@ -27,7 +27,7 @@ my $tempdir = tempdir(CLEANUP => 1);
 my $testno = 0;
 my $CT = ["Content-Type", q{text/html; charset="utf-8"}];
 
-my $cwd = cwd();
+my $cwd = (cwd() =~ m{(.*)}s)[0]; # untaint, to chdir back under -T
 
 foreach my $test (
   combination(['', '/foo/bar']
