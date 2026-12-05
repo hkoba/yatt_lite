@@ -257,6 +257,9 @@ sub session_state_extract_id {
   return undef unless defined $id and length $id;
   if ($state->can('validate_session_id')) {
     return undef unless $state->validate_session_id($id);
+    # The cookie value is tainted under perl -T. Since it is validated
+    # now, it is safe to untaint (See "TAINT MODE" in YATT::Lite::Factory).
+    $id = YATT::Lite::Util::untaint_any($id);
   }
   $id;
 }

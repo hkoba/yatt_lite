@@ -228,7 +228,7 @@ sub prepare_app {
   $self->next::method;
 
   $self->{is_psgi} = 1;
-  require Plack::Request;
+  require YATT::Lite::WebMVC0::Request;
   require Plack::Response;
   require Plack::Util; # for response_cb in call(). Do not rely on plackup.
   my $backend;
@@ -339,7 +339,9 @@ sub call {
   };
 
   # To support $con->param and other cgi compat methods.
-  my $req = Plack::Request->new($env);
+  # (prepare_app may not be called when this is called directly)
+  require YATT::Lite::WebMVC0::Request;
+  my $req = YATT::Lite::WebMVC0::Request->new($env);
 
   $request_file //= $is_index ? '' : trim_ext($file, $self->{ext_public});
 
@@ -466,8 +468,8 @@ sub make_debug_params {
   my @params = ($self->SUPER::make_debug_params($reqrec, $args)
 		, env => $env);
   {
-    require Plack::Request;
-    push @params, cgi => Plack::Request->new($env)
+    require YATT::Lite::WebMVC0::Request;
+    push @params, cgi => YATT::Lite::WebMVC0::Request->new($env)
       , parameters => YATT::Lite::Util::ixhash(lexpand($args))
       , is_psgi => 1
       ;

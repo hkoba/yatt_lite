@@ -1,9 +1,9 @@
 # -*- perl -*-
 use strict;
 use FindBin;
-use lib "$FindBin::Bin/lib", do {
+use lib ($FindBin::Bin =~ m{(.*)}s)[0] . "/lib", do {
   # Below finds lib/YATT and adds it to @INC. Usually not required for your App.
-  do "$FindBin::Bin/util/find_yatt_lib.pl";
+  do(($FindBin::Bin =~ m{(.*)}s)[0] . "/util/find_yatt_lib.pl");
 };
 
 use YATT::Lite::WebMVC0::SiteApp -as_base;

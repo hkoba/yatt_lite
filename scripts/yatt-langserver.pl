@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use constant DEBUG_LIB => $ENV{DEBUG_YATT_CLI_LIB};
 use FindBin; BEGIN {
-  if (-r (my $libFn = "$FindBin::RealBin/libdir.pl")) {
+  if (-r (my $libFn = ($FindBin::RealBin =~ m{(.*)}s)[0] . "/libdir.pl")) {
     print STDERR "# using $libFn\n" if DEBUG_LIB;
     do $libFn
   }

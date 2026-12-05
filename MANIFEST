@@ -133,6 +133,7 @@ Lite/WebMVC0/SiteApp.pm
 Lite/WebMVC0/SiteApp.pod
 Lite/WebMVC0/SiteApp/CGI.pm
 Lite/WebMVC0/SiteApp/FCGI.pm
+Lite/WebMVC0/Request.pm
 Lite/WebMVC0/SubRoutes.pm
 Lite/XHF.pm
 Lite/XHF/Dumper.pm
@@ -776,6 +777,7 @@ t/psgi_session_cookie.t
 t/psgi_sigil_word_only.t
 t/psgi_site_config.t
 t/psgi_strict_ip_match.t
+t/psgi_taint.t
 t/psgi_ydo_error.t
 t/reload.t
 t/render_context.t

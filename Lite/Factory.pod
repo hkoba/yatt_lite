@@ -93,6 +93,182 @@ Creates a L<YATT::Lite::Connection> bound to this site
 (C<< system => $factory >> is added automatically, so
 C<< $CON->system >> returns the site).
 
+=head1 TAINT MODE
+
+YATT::Lite has limited support for perl's taint mode (C<perl -T>,
+see L<perlsec>). The policy is:
+
+=over 4
+
+=item Paths set by the app owner are trusted
+
+The person who places C<app.psgi> decides where the application
+lives. So followings are B<untainted by YATT::Lite>, even when they are
+made from tainted values like C<$FindBin::Bin> or C<Cwd::getcwd()>:
+
+=over 4
+
+=item *
+
+C<app_root>, C<doc_root> and C<app_base> given to the factory.
+
+=item *
+
+The factory script (C<app.psgi>) given to C<load_factory_script>,
+C<< YATT::Lite::Site->load >> and tools built on them.
+
+=item *
+
+The current directory saved by C<chdir_guard>.
+
+=back
+
+Files found under such trusted directories (templates, C<.htyattrc.pl>,
+C<.htyattconfig.*>, C<*.ydo>) are application definitions, so they are
+trusted too: their contents are compiled and evaluated.
+
+=item Values from a request are never untainted
+
+YATT::Lite does not untaint what comes from a request
+(C<PATH_INFO>, query/body parameters, cookies, headers...).
+Untainting them (after validation) is the responsibility of
+the application.
+
+There are two exceptions, both are validated against trusted directories.
+A location (the directory part of a request path) is untainted
+after it is resolved to an existing template directory under C<doc_root>.
+Similary a tainted file name can select a template in an already trusted
+directory, but can not bring in a new template directory:
+a template read from a tainted path is kept tainted,
+and tainted source code is refused before evaluation
+(C<tainted!> error from C<YATT::Lite::Util::ckeval>).
+
+=back
+
+=head2 Writing app.psgi for taint mode
+
+In taint mode, perl refuses to C<require> from a tainted C<@INC> entry.
+So C<use lib "$FindBin::Bin/lib"> must be written like this:
+
+  use FindBin;
+  use lib ($FindBin::Bin =~ m{(.*)}s)[0] . "/lib";
+
+Other paths given to the factory
+(like C<< doc_root => "$FindBin::Bin/public" >>) can be left as they are.
+Note that this applies only to what is given to YATT::Lite.
+When the application itself passes such a path to C<open>, C<unlink>
+and so on, the application must untaint it.
+
+=head2 Values from a request are kept tainted
+
+Under taint mode, followings are tainted when the application
+receives them:
+
+=over 4
+
+=item *
+
+C<path_info> and C<subpath> of the connection, and request headers.
+
+=item *
+
+Query and body parameters (C<< $CON->param >>, arguments of pages and
+actions, C<query_parameters>, C<body_parameters> and C<parameters> of
+the request object), including values in nested parameters.
+
+=item *
+
+Cookies (C<< $CON->cookies_in >> and C<cookies> of the request object).
+
+=item *
+
+Arguments of subroutes which have neither type nor pattern
+(C<:id> and C<{id}> in C<< <!yatt:page "/:id"> >>). See below.
+
+=back
+
+Some of them need help of YATT::Lite to be so.
+XS parsers used by L<Plack::Request>
+(L<WWW::Form::UrlEncoded::XS>, L<Cookie::Baker::XS>) return
+untainted values even from a tainted PSGI env.
+So in taint mode YATT::Lite marks these values tainted again.
+For parameters and cookies, this is done in
+L<YATT::Lite::WebMVC0::Request>, a subclass of L<Plack::Request>
+which YATT::Lite uses for its connection.
+They are B<always> tainted in taint mode, regardless of
+whether the PSGI server gave a tainted env or not.
+
+To use such a value for a file name, a command and so on,
+validate it with a regexp and use the capture, as usual in taint mode:
+
+  my ($id) = $CON->param('id') =~ m{^(\w+)\z}
+    or die "Invalid id";
+
+=head2 Subroute arguments are clean when they have a type or a pattern
+
+Arguments of subroutes are regexp captures of the subpath.
+Writing a type or a pattern for an argument is the validation
+of it by the template author, so such an argument is B<clean>.
+An argument without them matches C<[^/]+> (so C<..>, spaces and so on
+are accepted), which is not a validation, so it is kept B<tainted>
+(precisely, it inherits the taintedness of the subpath).
+The same applies to the types C<any> and C<nonempty>.
+
+  <!yatt:page "/blog/:id">                    tainted ([^/]+)
+  <!yatt:page "/blog/{id}">                   tainted ([^/]+)
+  <!yatt:page "/blog/{rest:any}">             tainted
+  <!yatt:page "/blog/:id:name">               clean   (\w+)
+  <!yatt:page "/blog/{id:digit}">             clean
+  <!yatt:page "/blog/{ym:[0-9]{4}-[0-9]{2}}"> clean   (your pattern)
+
+So to use a subroute argument for a file name and so on,
+write its type or pattern in the route.
+Note that a pattern you wrote is trusted as it is:
+C<{id:[^/]+}> or C<{id:.*}> makes the argument clean without real validation.
+
+=head2 Session values are up to the application
+
+YATT::Lite neither taints nor untaints the values stored in a session.
+A session is a storage of the application itself, like its database
+(note that L<DBI> does not taint fetched values either, unless
+C<TaintOut> is specified).
+Whether they keep taintedness depends on the session store and
+its serializer, and usually they do not.
+
+So the rule for the application is: B<validate a request value before
+storing it into the session>. Taint mode can not detect an unvalidated
+value which went through the session.
+
+The session id itself comes from a cookie, but it is accepted only when
+it matches the validator of the session state
+(a regexp like C</\A[0-9a-f]{40}\Z/>), which is a proper way to untaint.
+
+=head2 Known limitations
+
+=over 4
+
+=item *
+
+Names of parameters and cookies are not tainted,
+because perl can not taint hash keys.
+
+=item *
+
+C<< $req->uri >> of L<Plack::Request> returns an untainted URI
+even when the env is tainted.
+
+=item *
+
+Requests which do not go through PSGI (the CGI.pm based runtime)
+are not covered by the re-tainting above.
+
+=back
+
+=head2 Testing
+
+C<t/runtests.zsh -T> runs all tests in taint mode.
+F<t/psgi_taint.t> always runs in taint mode and feeds tainted PSGI env.
+
 =head1 AUTHOR
 
 "KOBAYASI, Hiroaki" <hkoba@cpan.org>

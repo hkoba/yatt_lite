@@ -3,7 +3,7 @@
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
 use sigtrap die => qw(normal-signals);
-use FindBin; BEGIN {do "$FindBin::RealBin/libdir.pl"}
+use FindBin; BEGIN {do(($FindBin::RealBin =~ m{(.*)}s)[0] . "/libdir.pl")}
 #----------------------------------------
 use YATT::Lite::Util::FindMethods;
 
