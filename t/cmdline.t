@@ -4,7 +4,7 @@
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
 use FindBin;
-BEGIN { do "$FindBin::Bin/t_lib.pl" }
+BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
@@ -71,7 +71,7 @@ SKIP: {
   my $run = sub {
     my ($cmdline) = @_;
     my @opts;
-    if (my $switch = $ENV{HARNESS_PERL_SWITCHES}) {
+    if (my ($switch) = ($ENV{HARNESS_PERL_SWITCHES} // "") =~ m{(.+)}s) {
       push @opts, split " ", $switch;
     }
 
