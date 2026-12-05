@@ -9,7 +9,7 @@ require List::MoreUtils;
 my $dir = do {
   my $d = $_[0] || $FindBin::Bin or die "bindir is empty!";
   $d //= $FindBin::Bin; # To suppress warning.
-  MY->rel2abs(untaint_any($d));
+  MY->rel2abs(($d =~ m{(.*)}s)[0]);
 };
 
 if (not -e "$FindBin::Bin/t_lib.pl" and not defined $_[0]) {
@@ -18,7 +18,6 @@ if (not -e "$FindBin::Bin/t_lib.pl" and not defined $_[0]) {
 }
 
 use File::Basename;
-sub untaint_any {$_[0] =~ m{(.*)}s and $1}
 
 #
 # Under taint mode (perl -T, t/runtests.zsh -T), running a subprocess
@@ -39,8 +38,8 @@ if (${^TAINT}) {
   my %dup;
   $ENV{PATH} = join ":", grep {
     -d $_ and not $dup{$_}++ and not ((stat(_))[2] & 022)
-  } dirname(untaint_any($^X)), qw(/usr/local/bin /usr/bin /bin);
-  $^X = untaint_any($^X);
+  } dirname(($^X =~ m{(.*)}s)[0]), qw(/usr/local/bin /usr/bin /bin);
+  $^X = ($^X =~ m{(.*)}s)[0];
   delete @ENV{qw(IFS CDPATH ENV BASH_ENV)};
 }
 use base qw/File::Spec/;

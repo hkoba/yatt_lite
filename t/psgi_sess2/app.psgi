@@ -6,7 +6,7 @@ use FindBin; BEGIN {
   local @_ = "$FindBin::Bin/.."; do(($FindBin::Bin =~ m{(.*)}s)[0] . "/../t_lib.pl");
 }
 
-(my $app_root = untaint_any(__FILE__)) =~ s/\.psgi/\.d/;
+(my $app_root = YATT::Lite::Util::untaint_any(__FILE__)) =~ s/\.psgi/\.d/;
 
 use mro 'c3';
 use YATT::Lite::WebMVC0::SiteApp -as_base;
