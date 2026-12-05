@@ -8,6 +8,7 @@ use FindBin; BEGIN {
 }
 
 use File::Spec;
+use YATT::Lite::Util qw(untaint_any);
 
 (my $psgi = untaint_any(File::Spec->rel2abs(__FILE__))) =~ s/\.t/\.psgi/;
 

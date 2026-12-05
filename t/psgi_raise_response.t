@@ -9,6 +9,7 @@ use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 use Test::Kantan;
 use YATT::t::t_preload; # To make Devel::Cover happy.
 use YATT::Lite::WebMVC0::SiteApp;
+use YATT::Lite::Util qw(untaint_any);
 
 use Plack::Builder;
 

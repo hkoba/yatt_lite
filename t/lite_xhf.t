@@ -33,6 +33,7 @@ use YATT::Lite::Util qw/
                          appname
                          is_done
                          terse_dump
+                         untaint_any
                      /;
 
 # Several fixtures print references (lists, hashes) through escape(),

@@ -10,6 +10,7 @@ use utf8;
 use Test::More;
 use YATT::t::t_preload; # To make Devel::Cover happy.
 use YATT::Lite::WebMVC0::SiteApp -as_base;
+use YATT::Lite::Util qw(untaint_any);
 use YATT::Lite qw/Entity/;
 
 

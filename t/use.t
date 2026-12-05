@@ -48,8 +48,8 @@ find {
   return if $ignore{$name};
   print "$File::Find::name => $name\n" if $ENV{VERBOSE};
   $modules{$name} = $File::Find::name;
-  push @modules, untaint_any($name);
-}}, untaint_any("$dist_root/Lite");
+  push @modules, ($name =~ m{(.*)}s)[0];
+}}, ("$dist_root/Lite" =~ m{(.*)}s)[0];
 
 plan tests => 3 * @modules;
 
