@@ -448,7 +448,8 @@ require File::Glob;
     map {
       my $name = substr($_, length($in->{path})+1);
       $name =~ s/\.\w+$//;
-      $dup2{$name}++ ? () : $name;
+      # Names found in a trusted (untainted) directory are trusted too.
+      $dup2{$name}++ ? () : YATT::Lite::Util::untaint_unless_tainted($in->{path}, $name);
     # Not CORE::glob: it splits the pattern on whitespace in the path. GH-275
     } File::Glob::bsd_glob("$in->{path}/[a-z]*.{".join(",", @exts)."}");
   }

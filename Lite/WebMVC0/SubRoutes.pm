@@ -5,6 +5,7 @@ use Carp;
 
 use YATT::Lite::Types ([Route =>
 			-fields => [qw/_pattern_re
+				       _unvalidated
 				       name
 				       pattern item params/]]);
 use YATT::Lite::RegexpNames;
@@ -26,6 +27,15 @@ sub match {
   foreach my Route $r (@$self) {
     my ($slash, @match) = $_[0] =~ $r->{_pattern_re}
       or next;
+    if (${^TAINT} and my @unvalidated = @{$r->{_unvalidated}}) {
+      # Regexp captures are untainted by perl. That is right for
+      # arguments which have a type or a pattern (the template author
+      # validates them by it). But an argument without them is not
+      # validated at all, so make it inherit the taintedness of the subpath.
+      # (See "TAINT MODE" in YATT::Lite::Factory)
+      my $taint = substr($_[0], 0, 0);
+      defined $_ and $_ .= $taint for @match[@unvalidated];
+    }
     return ($r->{item} // $r->{name}, $r->{params}, \@match);
   }
   return;
@@ -38,17 +48,31 @@ sub create {
   $r->{name}    = $name;
   $r->{pattern} = $pat;
   $r->{item}    = $item;
-  ($r->{_pattern_re}, my @params) = $self->parse_pattern($pat);
-  $r->{params}  = \ @params;
+  ($r->{_pattern_re}, $r->{params}, $r->{_unvalidated})
+    = $self->parse_pattern_with_validity($pat);
   $r;
 }
 
 my %re_paren = qw!( (?: ) )?!;
 
+# Types which accept (almost) anything, so can not be treated as validation.
+sub is_validating_type {
+  my ($self, $type) = @_;
+  $type !~ /^(?:any|nonempty)\z/;
+}
+
 sub parse_pattern {
   my ($self, $pat) = @_;
+  my ($re, $params) = $self->parse_pattern_with_validity($pat);
+  ($re, @$params);
+}
 
-  my (@pat, @params);
+# Returns ($regexp, \@params, \@unvalidated).
+# @unvalidated is a list of indices of params which have no validation.
+sub parse_pattern_with_validity {
+  my ($self, $pat) = @_;
+
+  my (@pat, @params, @unvalidated);
   unless ($pat =~ m!^/!g) {
     croak "Unsupported url pattern! $pat";
   }
@@ -83,11 +107,14 @@ sub parse_pattern {
       my $var = [$name];
       push @pat, do {
 	unless ($type_or_pat) {
+	  push @unvalidated, scalar @params;
 	  q!([^/]+)!
 	} elsif (my ($type) = $type_or_pat =~ /^(\w+)$/) {
 	  my $sub = $self->can("re_$type")
 	    or croak "Unknown pattern type: $type";
 	  push @$var, $type;
+	  push @unvalidated, scalar @params
+	    unless $self->is_validating_type($type);
 	  '('.$sub->($self, 1).')'; # partial pattern
 	} else {
 	  "($type_or_pat)";
@@ -105,7 +132,7 @@ sub parse_pattern {
   push @pat, quotemeta(substr($pat, $last)) if $last < length $pat;
   my $all = join "", @pat;
 
-  (qr{^$all$}x, @params);
+  (qr{^$all$}x, \@params, \@unvalidated);
 }
 
 1;
