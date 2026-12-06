@@ -3,13 +3,14 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { local @_ = "$FindBin::Bin/.."; do "$FindBin::Bin/../t_lib.pl" }
+use FindBin; BEGIN { local @_ = "$FindBin::Bin/.."; do(($FindBin::Bin =~ m{(.*)}s)[0] . "/../t_lib.pl") }
 #----------------------------------------
 use utf8;
 
 use Test::Kantan;
 use YATT::t::t_preload; # To make Devel::Cover happy.
 use YATT::Lite::WebMVC0::SiteApp;
+use YATT::Lite::Util qw(untaint_any);
 
 
 BEGIN {

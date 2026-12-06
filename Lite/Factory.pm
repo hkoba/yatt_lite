@@ -430,6 +430,9 @@ sub n_destroyed {$_n_destroyed}
 
 sub load_factory_script {
   my ($pack, $fn) = @_;
+  # The factory script is named by the app owner (or by a tool on behalf
+  # of them), never by a request. (see "TAINT MODE" in YATT::Lite::Factory pod)
+  $fn = untaint_any($fn);
   my %was_loaded = map {$_ => 1} keys %INC;
   my $result = eval {
     local $want_object = 1;
@@ -583,7 +586,15 @@ sub after_new {
   $self->SUPER::after_new;
   $self->{app_root} //= YATT::Lite::Util::maybe_findbin_bin();
   if (defined $self->{app_root}) {
-    $self->{app_root} = YATT::Lite::Util::normalize_fs_path($self->{app_root});
+    # Paths configured by the app owner are trusted, so untainted here
+    # (see "TAINT MODE" in YATT::Lite::Factory pod).
+    $self->{app_root} = untaint_any
+      (YATT::Lite::Util::normalize_fs_path($self->{app_root}));
+  }
+  if (defined $self->{app_base}) {
+    $self->{app_base} = ref $self->{app_base}
+      ? [map {untaint_any($_)} @{$self->{app_base}}]
+      : untaint_any($self->{app_base});
   }
   $self->{index_name} //= $self->default_index_name;
   $self->{ext_public} //= $self->default_ext_public;
@@ -636,7 +647,9 @@ sub _after_after_new {
   if ($self->{doc_root}) {
     # GH-260: keep doc_root textually consistent with the normalized
     # app_root; rel_app_name relies on prefix-length arithmetic.
-    $self->{doc_root} = YATT::Lite::Util::normalize_fs_path($self->{doc_root});
+    # doc_root is trusted too (see "TAINT MODE" in YATT::Lite::Factory pod).
+    $self->{doc_root} = untaint_any
+      (YATT::Lite::Util::normalize_fs_path($self->{doc_root}));
   }
   if (not $self->{allow_missing_dir}
       and $self->{doc_root}

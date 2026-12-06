@@ -4,8 +4,9 @@ use DBI;
 use FindBin;
 use File::Basename;
 
-my $dbpath = "$FindBin::Bin/var/db/site.db";
-my $schema = "$FindBin::Bin/sql/site.schema.sql";
+my ($app_root) = $FindBin::Bin =~ m{(.*)}s; # (untaint for perl -T)
+my $dbpath = "$app_root/var/db/site.db";
+my $schema = "$app_root/sql/site.schema.sql";
 
 my $connector = sub {
   my $was_missing = ! -e $dbpath;

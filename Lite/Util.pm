@@ -18,6 +18,7 @@ require File::Spec;
     $INC{'YATT/Lite/Util.pm'} = 1;
     our @EXPORT = qw/numLines coalesce default globref symtab lexpand escape
 		     untaint_any ckeval ckrequire untaint_unless_tainted
+		     taint_any
 		     dict_sort terse_dump catch
 		     nonempty
 		     empty
@@ -158,6 +159,30 @@ require File::Spec;
     return $1 if $fn =~ m{(\w+)$};
   }
   sub untaint_any { $_[0] =~ m{.*}s; $& }
+  # taint_any($value) marks a value which came from the outside
+  # (typically from a request) as tainted. No-op unless perl -T.
+  # See "TAINT MODE" in YATT::Lite::Factory.
+  sub taint_any {
+    return $_[0] unless ${^TAINT} and defined $_[0] and not ref $_[0];
+    $_[0] . taint_source();
+  }
+  {
+    my $TAINT_SOURCE;
+    # An empty but tainted string.
+    sub taint_source {
+      $TAINT_SOURCE //= do {
+        require Cwd;
+        # $0 and $^X may be untainted/assigned by the application,
+        # so look for a really tainted one.
+        my ($found) = grep {
+          defined $_ and Scalar::Util::tainted($_)
+        } $0, $^X, values %ENV, Cwd::getcwd();
+        defined $found
+          or croak "Can't find a source of taintedness!";
+        substr($found, 0, 0);
+      };
+    }
+  }
   our $DEBUG_INJECT_TAINTED = 0;
   # untaint_unless_tainted($fn, read_file($fn))
   sub untaint_unless_tainted {

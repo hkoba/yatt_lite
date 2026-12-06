@@ -122,6 +122,7 @@ sub chdir_guard {
   sub new {
     my ($pack, $dir) = @_;
     my $prev = Cwd::getcwd();
+    $prev = do {$prev =~ m{(.*)}s and $1};
     chdir($dir)
       or Carp::croak("Can't chdir '$dir': $!");
     bless \$prev, $pack;

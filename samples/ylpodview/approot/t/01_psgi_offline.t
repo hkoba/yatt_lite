@@ -24,7 +24,7 @@ BEGIN {
   my $dir = "$FindBin::RealBin/../../../../t";
   $dir = $FindBin::RealBin unless -d $dir;
   local (@_, $@) = $dir;
-  do "$dir/t_lib.pl";
+  do(($dir =~ m{(.*)}s)[0] . "/t_lib.pl");
   die $@ if $@;
 }
 

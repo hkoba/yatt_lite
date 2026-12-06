@@ -3,7 +3,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { do "$FindBin::Bin/t_lib.pl" }
+use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
@@ -31,6 +31,7 @@ use File::Basename;
 use Plack::Response;
 use HTTP::Request::Common;
 use YATT::Lite::WebMVC0::SiteApp;
+use YATT::Lite::Util qw(untaint_any);
 use YATT::Lite::PSGIEnv;
 
 my $rootname = untaint_any($FindBin::Bin."/".rootname($FindBin::RealScript));

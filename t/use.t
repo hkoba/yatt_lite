@@ -3,12 +3,12 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { do "$FindBin::Bin/t_lib.pl" }
+use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
 
-chdir $FindBin::Bin
+chdir +($FindBin::Bin =~ m{(.*)}s)[0]
   or die "chdir to test dir failed: $!";
 
 my $dist_root = "$FindBin::Bin/..";
@@ -48,8 +48,8 @@ find {
   return if $ignore{$name};
   print "$File::Find::name => $name\n" if $ENV{VERBOSE};
   $modules{$name} = $File::Find::name;
-  push @modules, untaint_any($name);
-}}, untaint_any("$dist_root/Lite");
+  push @modules, ($name =~ m{(.*)}s)[0];
+}}, ("$dist_root/Lite" =~ m{(.*)}s)[0];
 
 plan tests => 3 * @modules;
 

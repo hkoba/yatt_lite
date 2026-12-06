@@ -398,7 +398,12 @@ sub cookies_in {
   $prop->{_cookies_in} ||= do {
     if (defined $env->{HTTP_COOKIE}) {
       YATT::Lite::Util::permissive_require('Cookie::Baker');
-      Cookie::Baker::crush_cookie($env->{HTTP_COOKIE});
+      my $cookies = Cookie::Baker::crush_cookie($env->{HTTP_COOKIE});
+      if (${^TAINT}) {
+        # XS version of crush_cookie drops taintedness.
+        $_ = YATT::Lite::Util::taint_any($_) for values %$cookies;
+      }
+      $cookies;
     } else {
       +{};
     }

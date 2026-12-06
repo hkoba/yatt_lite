@@ -3,7 +3,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { do "$FindBin::Bin/t_lib.pl" }
+use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 #use Test::Kantan;
@@ -46,7 +46,7 @@ use YATT::Lite::PSGIEnv;
 }
 
 my $TEMPDIR = tempdir(CLEANUP => 1);
-my $CWD = cwd();
+my $CWD = (cwd() =~ m{(.*)}s)[0]; # untaint, to chdir back under -T
 my $TESTNO = 0;
 my $CT = ["Content-Type", q{text/html; charset="utf-8"}];
 

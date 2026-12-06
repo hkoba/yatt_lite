@@ -102,7 +102,8 @@ sub session_sid {
     or return undef;
   my $sid = ref $ck ? $ck->value : $ck;
   return undef unless defined $sid and $sid =~ $self->session_sid_validator;
-  $sid;
+  # (Validated, so untaint it for perl -T)
+  YATT::Lite::Util::untaint_any($sid);
 }
 
 sub session_sid_validator { qr{^[A-Za-z0-9_-]{1,128}\z} }

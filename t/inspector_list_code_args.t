@@ -11,7 +11,7 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; BEGIN { do "$FindBin::Bin/t_lib.pl" }
+use FindBin; BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
@@ -35,7 +35,7 @@ BEGIN {
 
 use YATT::Lite::Inspector;
 
-my $distDir = dirname($FindBin::Bin);
+my ($distDir) = dirname($FindBin::Bin) =~ m{(.*)}s; # (untaint for perl -T)
 
 my $TMP = tempdir(CLEANUP => $ENV{NO_CLEANUP} ? 0 : 1);
 END {
@@ -129,7 +129,8 @@ SKIP: {
     unless [File::Spec->splitdir($distDir)]->[-1] eq "YATT";
 
   my $cmd = Test::Command->new(cmd => [
-    "$distDir/Lite/Inspector.pm",
+    # (Not via #! line. PATH may not have this perl under perl -T)
+    $^X, "$distDir/Lite/Inspector.pm",
     "--dir=$app",
     "--output=tsv",
     "list_code_args",
@@ -144,7 +145,8 @@ SKIP: {
 
   # command specific options and global options after the command name
   $cmd = Test::Command->new(cmd => [
-    "$distDir/Lite/Inspector.pm",
+    # (Not via #! line. PATH may not have this perl under perl -T)
+    $^X, "$distDir/Lite/Inspector.pm",
     "--dir=$app",
     "list_code_args",
     "--type=expr",

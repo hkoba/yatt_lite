@@ -3,14 +3,14 @@
 #----------------------------------------
 use strict;
 use warnings qw(FATAL all NONFATAL misc);
-use FindBin; my $dist; BEGIN { local @_ = "$FindBin::Bin/.."; ($dist) = do "$FindBin::Bin/../t_lib.pl" }
+use FindBin; my $dist; BEGIN { local @_ = "$FindBin::Bin/.."; ($dist) = do(($FindBin::Bin =~ m{(.*)}s)[0] . "/../t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
 
 use YATT::Lite::Test::TestUtil;
 use YATT::Lite::Util qw(dict_sort rootname read_file);
-my $func = rootname(basename($0));
+my ($func) = rootname(basename($0)) =~ m{^(\w+)\z}; # (untaint for perl -T)
 my $script = "$dist/scripts/yatt.$func";
 
 unless (-r $script) {
@@ -21,12 +21,13 @@ unless ($^O =~ /^MSWin/ or -x $script) {
 }
 
 $ENV{LANG} = "C"; # To avoid Wide char in $!
-chdir($FindBin::Bin) or die "Can't chdir: $!"; # To avoid reading outer app.psgi.
+chdir(($FindBin::Bin =~ m{(.*)}s)[0]) or die "Can't chdir: $!"; # To avoid reading outer app.psgi.
 
 my $tstdir = "$FindBin::Bin/$func.ytmpl";
 
 my @tests;
-foreach my $fn (dict_sort glob("$tstdir/[1-9]*/index.yatt")) {
+foreach my $fn (dict_sort map {m{(.*)}s} # (untaint for perl -T)
+                glob("$tstdir/[1-9]*/index.yatt")) {
   if (-r (my $minver_fn = dirname($fn) . "/perl_minver")) {
     chomp(my $minver = read_file($minver_fn));
     if ($] < $minver) {
@@ -58,7 +59,7 @@ sub test_html {
   my ($src, $res, $title) = @_;
   my $args = '';
   if (-r (my $fn = "$src.in")) {
-    $args .= " " . read_file($fn);
+    $args .= " " . (read_file($fn) =~ m{(.*)}s)[0]; # (untaint for perl -T)
   }
   if (not defined(my $out = qx($^X $script $src$args)) or $?) {
     fail $src;
@@ -73,7 +74,7 @@ sub test_err {
   my ($src, $res, $title) = @_;
   my $args = '';
   if (-r (my $fn = "$src.in")) {
-    $args .= " " . read_file($fn);
+    $args .= " " . (read_file($fn) =~ m{(.*)}s)[0]; # (untaint for perl -T)
   }
   my $out = qx($^X $script $src$args 2>&1);
   if (defined $out and $?) {

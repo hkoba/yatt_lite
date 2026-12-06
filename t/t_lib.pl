@@ -9,7 +9,7 @@ require List::MoreUtils;
 my $dir = do {
   my $d = $_[0] || $FindBin::Bin or die "bindir is empty!";
   $d //= $FindBin::Bin; # To suppress warning.
-  MY->rel2abs(untaint_any($d));
+  MY->rel2abs(($d =~ m{(.*)}s)[0]);
 };
 
 if (not -e "$FindBin::Bin/t_lib.pl" and not defined $_[0]) {
@@ -18,7 +18,30 @@ if (not -e "$FindBin::Bin/t_lib.pl" and not defined $_[0]) {
 }
 
 use File::Basename;
-sub untaint_any {$_[0] =~ m{(.*)} and $1}
+
+#
+# Under taint mode (perl -T, t/runtests.zsh -T), running a subprocess
+# needs a clean environment and untainted $^X. The directory of $^X comes
+# first in PATH so that
+# `#!/usr/bin/env perl` scripts run under the perl which runs the tests.
+# Note: $FindBin::Bin is intentionally left tainted. Tests must not hide
+# the taint of paths which real apps (app.psgi) would pass to YATT::Lite.
+#
+# Perl refuses to run a subprocess when PATH has a directory which is
+# writable by group or others ("Insecure directory in $ENV{PATH}"), and
+# perl itself may be installed in such a directory (ex. tool cache of CI
+# runners). So such directories are dropped. Then `env perl` may not find
+# the perl which runs the tests, so tests must run scripts as
+# `$^X script` rather than relying on their #! line.
+#
+if (${^TAINT}) {
+  my %dup;
+  $ENV{PATH} = join ":", grep {
+    -d $_ and not $dup{$_}++ and not ((stat(_))[2] & 022)
+  } dirname(($^X =~ m{(.*)}s)[0]), qw(/usr/local/bin /usr/bin /bin);
+  $^X = ($^X =~ m{(.*)}s)[0];
+  delete @ENV{qw(IFS CDPATH ENV BASH_ENV)};
+}
 use base qw/File::Spec/;
 
 my (@libdir);
