@@ -123,6 +123,11 @@ require File::Glob;
     my MY $self = shift;
     $self->{facade}->error(@_);
   }
+  # raise せずに Error object だけ作る (警告用)。
+  sub make_error {
+    my MY $self = shift;
+    $self->{facade}->make_error(@_);
+  }
   #========================================
 
   sub find_neighbor_file {

@@ -1179,6 +1179,10 @@ sub take_spread_name {
 			    ." (previously defined at line %s)"
 			    , $name, $oldvar->lineno // '(unknown)');
       }
+      if (my ($actualName, $actual)
+          = $self->resolve_my_bareword($node, $valNode, $typename)) {
+        return $self->gen_my_from_var($name, $typename, $actualName, $actual);
+      }
       $typename ||= $default_type;
       if (my $sub = $self->can("_macro_my_$typename")) {
 	$sub->($self, $node, $name, $valNode);
@@ -1198,6 +1202,16 @@ sub take_spread_name {
       my ($default_type, $arg, $valNode, $skip) = @_;
       if (array_of_array($arg->[NODE_PATH])) {
         my (@pre, @main);
+        # 右辺は、左辺の変数を登録する前に生成する (自分自身は見えない)。
+        my $rvalue = do {
+          if (my ($actualName, $actual)
+              = $self->resolve_my_bareword($node, $valNode)) {
+            my $expr = $self->as_lvalue($actual);
+            $actual->type->[0] eq 'list' ? '@{'.$expr.'}' : $expr;
+          } else {
+            join("", $self->as_list(lexpand(argValue($valNode))));
+          }
+        };
         foreach my $nameSpec (@{$arg->[NODE_PATH]}) {
           my $is_spread = is_spread($nameSpec->[NODE_PATH]);
           my ($name, $typename) = do {
@@ -1232,13 +1246,100 @@ sub take_spread_name {
             push @main, 'my '.$self->as_lvalue($var);
           }
         }
-        my $main = sprintf(q|(%s) = (%s)|, join(", ", @main)
-                           , join("", $self->as_list(lexpand(argValue($valNode)))));
+        my $main = sprintf(q|(%s) = (%s)|, join(", ", @main), $rvalue);
         (@pre, $main);
       } else {
         $simple_adder->(@_)
       }
     };
+  }
+
+  # <yatt:my x=foo> の bareword を解決する (GH-318)。
+  #
+  # - 互換モード (compat_my_bareword) では変数を探さず、何も返さない
+  #   (呼び出し側は旧来どおり文字列として扱う)。warn/CODE なら警告を出す。
+  # - そうでなければ widget 引数と同じく変数 foo を探し、
+  #   ($varName, $var) を返す。無ければエラー。
+  sub resolve_my_bareword {
+    (my MY $self, my ($node, $valNode, $typename)) = @_;
+    return unless ref $valNode eq 'ARRAY'
+      and defined $valNode->[NODE_TYPE]
+      and $valNode->[NODE_TYPE] == TYPE_ATT_BARENAME;
+    # source 型は body のソースを取るもので、属性値は元々見ていない。
+    return if ($typename // '') eq 'source';
+
+    my $bareword = argValue($valNode);
+    my $elem = join(":", @{$node->[NODE_PATH]});
+    my $src = $self->{_curtmpl}->source_region($valNode->[NODE_BEGIN]
+                                                , $valNode->[NODE_END]);
+    (my $lhs = $src) =~ s/\s*=\s*\Q$bareword\E\s*\z//;
+    my @msgargs = ($bareword, $elem, "$lhs=$bareword", $lhs, $bareword);
+
+    if (my $mode = $self->{compat_my_bareword}) {
+      return if not ref $mode and $mode eq 'allow';
+      my $warning = $self->genwarning_at
+        ($valNode->[NODE_LNO]
+         , q{Bareword value '%s' for <%s %s> is treated as a string}
+         . q{ (compat_my_bareword). Quote it like %s="%s"}, @msgargs);
+      if (ref $mode eq 'CODE') {
+        $mode->($warning);
+      } elsif ($mode eq 'warn') {
+        my $place = '';
+        $place .= " at file $warning->{tmpl_file}" if $warning->{tmpl_file};
+        $place .= " line $warning->{tmpl_line}" if $warning->{tmpl_line};
+        warn $warning->reason . $place . "\n";
+      } else {
+        die $self->generror(q{Invalid value for compat_my_bareword: %s}, $mode);
+      }
+      return;
+    }
+
+    my $actual = $self->find_var($bareword)
+      or die $self->generror_at
+      ($valNode->[NODE_LNO]
+       , q{No such variable '%s' for <%s %s>.}
+       . q{ (If you meant a string, quote it like %s="%s")}, @msgargs);
+    ($bareword, $actual);
+  }
+
+  # my x=foo を、変数 foo の参照として生成する (GH-318)。
+  # 型省略時 (と同じ型の明示時) は foo の型を引き継ぐ。
+  # 違う型を明示した時は widget 引数の pass through と同じ変換をする。
+  sub gen_my_from_var {
+    (my MY $self, my ($name, $typename, $actualName, $actual)) = @_;
+    my $actualType = $actual->type->[0];
+    my $wantType = do {
+      if (defined $typename and $typename ne '') {
+        $self->{_type_alias}{$typename} // $typename;
+      } else {
+        $actualType;
+      }
+    };
+    my ($var, $rvalue);
+    if ($wantType eq $actualType) {
+      if ($actualType eq 'delegate') {
+        die $self->generror(q{Can't copy delegate variable '%s' to '%s'}
+                            , $actualName, $name);
+      }
+      # widget (code/expr の引数宣言) も含めて複製する。
+      $var = bless [@$actual], ref $actual;
+      $var->varname($name)->lineno($self->{_curline})->argno(undef)
+        ->dflag(undef)->default(undef)->default_expr(undef)
+        ->from_route(undef)->is_body_argument(undef);
+      $rvalue = $self->as_lvalue($actual);
+    } else {
+      $var = $self->mkvar_at(undef, $typename, $name);
+      if ($var->callable or $actual->callable) {
+        die $self->generror
+          (q{Type mismatch for variable '%s': expected %s, but '%s' is %s}
+           , $name, $wantType, $actualName, $actualType);
+      }
+      $rvalue = ($var->already_escaped and not $actual->already_escaped)
+        ? $self->as_escaped($actual) : $self->as_lvalue($actual);
+    }
+    my $expr = 'my '.$self->as_lvalue($var).' = '.$rvalue;
+    $self->{_scope}[0]{$name} = $var;
+    $expr;
   }
 
   sub macro_my {

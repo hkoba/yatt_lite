@@ -22,6 +22,7 @@ use YATT::Lite::MFields qw/namespace debug_cgen no_lineinfo check_lineno
               stash_unknown_params_to
 	      prefer_call_for_entity
 	      no_conditional_call
+              compat_my_bareword
               pagevars
               argmacro
               _argmacro_registry
@@ -971,6 +972,7 @@ sub import_find_source_part {
        , $self->cf_delegate(qw(no_lineinfo check_lineno only_parse
                                prefer_call_for_entity
                                no_conditional_call
+                               compat_my_bareword
                                lcmsg_sink
                                pagevars
                              ))
