@@ -4,10 +4,11 @@ use warnings;
 use utf8;
 use open qw/:std :locale/;
 use FindBin; BEGIN {
-  local @_ = "$FindBin::Bin/.."; do "$FindBin::Bin/../t_lib.pl";
+  local @_ = "$FindBin::Bin/.."; do(($FindBin::Bin =~ m{(.*)}s)[0] . "/../t_lib.pl");
 }
 
 use File::Spec;
+use YATT::Lite::Util qw(untaint_any);
 
 (my $psgi = untaint_any(File::Spec->rel2abs(__FILE__))) =~ s/\.t/\.psgi/;
 

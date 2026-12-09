@@ -2,7 +2,7 @@
 use strict;
 sub MY () {__PACKAGE__}; # omissible
 use FindBin;
-use lib "$FindBin::Bin/lib";
+use lib ($FindBin::Bin =~ m{(.*)}s)[0] . "/lib"; # (untaint for perl -T)
 use YATT::Lite::WebMVC0::SiteApp -as_base;
 use YATT::Lite qw/Entity *CON/;
 {

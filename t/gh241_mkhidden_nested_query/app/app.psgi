@@ -4,7 +4,7 @@ use warnings qw(FATAL all NONFATAL misc);
 use Carp;
 use FindBin; BEGIN {
   FindBin::again();
-  local @_ = "$FindBin::Bin/../.."; do "$FindBin::Bin/../../t_lib.pl";
+  local @_ = "$FindBin::Bin/../.."; do(($FindBin::Bin =~ m{(.*)}s)[0] . "/../../t_lib.pl");
 }
 
 

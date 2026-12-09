@@ -7,7 +7,7 @@ use FindBin;
 BEGIN {
   if (-d (my $dir = "$FindBin::RealBin/../../../../t")) {
     local (@_, $@) = $dir;
-    do "$dir/t_lib.pl";
+    do(($dir =~ m{(.*)}s)[0] . "/t_lib.pl");
     die $@ if $@;
   }
 }

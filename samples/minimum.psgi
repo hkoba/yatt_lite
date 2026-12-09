@@ -1,7 +1,7 @@
 # -*- perl -*-
 use strict;
 use FindBin;
-use lib "$FindBin::Bin/lib", "$FindBin::Bin/local/lib/perl5";
+use lib map {("$_/lib", "$_/local/lib/perl5")} $FindBin::Bin =~ m{(.*)}s; # (untaint for perl -T)
 use YATT::Lite::WebMVC0::SiteApp -as_base;
 {
   my $site = __PACKAGE__->new(

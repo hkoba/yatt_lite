@@ -5,13 +5,13 @@ use strict;
 use warnings qw(FATAL all NONFATAL misc);
 use FindBin;
 use File::Basename qw(dirname);
-BEGIN { do "$FindBin::Bin/t_lib.pl" }
+BEGIN { do(($FindBin::Bin =~ m{(.*)}s)[0] . "/t_lib.pl") }
 #----------------------------------------
 
 use Test::More;
 use Test::Command;
 
-my $distDir = dirname($FindBin::Bin);
+my ($distDir) = dirname($FindBin::Bin) =~ m{(.*)}s; # (untaint for perl -T)
 
 unless ([File::Spec->splitdir($distDir)]->[-1] eq "YATT") {
   plan skip_all => "This test only works when \$distDir ends with 'YATT'";
@@ -223,7 +223,8 @@ SKIP: {
 
 {
   my $list_widgets = Test::Command->new(cmd => [
-    "$distDir/Lite/Inspector.pm",
+    # (Not via #! line. PATH may not have this perl under perl -T)
+    $^X, "$distDir/Lite/Inspector.pm",
     "--dir=$distDir/samples/basic/1/",
     "list_widgets",
   ]);
@@ -297,7 +298,8 @@ SKIP: {
 
 {
   my $list_entities = Test::Command->new(cmd => [
-    "$distDir/Lite/Inspector.pm",
+    # (Not via #! line. PATH may not have this perl under perl -T)
+    $^X, "$distDir/Lite/Inspector.pm",
     "--dir=$distDir/samples/more/1/",
     "list_entities",
   ]);
