@@ -11,7 +11,7 @@ OUT:
 
 TITLE: my text
 IN:
- <yatt:my x=foo y='bar' z="baz"/>
+ <yatt:my x="foo" y='bar' z="baz"/>
  &yatt:x; &yatt:y; &yatt:z;
 OUT:
  foo bar baz
@@ -25,7 +25,7 @@ OUT:
 
 TITLE: my body html
 IN:
- <yatt:my x=foo y>
+ <yatt:my x="foo" y>
    <h2>&yatt:x;</h2>
  </yatt:my>
  &yatt:y;
@@ -47,7 +47,7 @@ OUT:
 
 TITLE: my body code
 IN:
- <yatt:my x=foo y:code>
+ <yatt:my x="foo" y:code>
    <h2>&yatt:x;</h2>
  </yatt:my>
  &yatt:y();
@@ -352,3 +352,100 @@ TITLE: pi is not allowed in scalar my
 IN: <yatt:my x:scalar><?perl= 1+1 ?></yatt:my>&yatt:x;
 ERROR: <\?perl \?> is not allowed in expression
 
+
+TITLE: my bareword refers to variable, let* (GH-318)
+IN:
+ <!yatt:args foo>
+ <yatt:my x=foo y=x />
+ &yatt:x; &yatt:y;
+PARAM[
+- a<b
+]
+OUT:
+ a&lt;b a&lt;b
+
+TITLE: my bareword of unknown variable is an error (GH-318)
+IN:
+ <yatt:my a="1"
+    x=foo/>
+ERROR: ^No such variable 'foo' for <yatt:my x=foo>\. \(If you meant a string, quote it like x="foo"\) at file \S+ line 2
+
+TITLE: my bareword inherits html type / explicit text is escaped on output (GH-318)
+IN:
+ <yatt:my h><b>x</b></yatt:my>
+ <yatt:my g=h t:text=h/>
+ &yatt:g; &yatt:t;
+OUT:
+ <b>x</b> &lt;b&gt;x&lt;/b&gt;
+
+TITLE: my bareword with explicit html type escapes text variable (GH-318)
+IN:
+ <!yatt:args foo>
+ <yatt:my h:html=foo/>
+ &yatt:h;
+PARAM[
+- a<b
+]
+OUT:
+ a&lt;b
+
+TITLE: my bareword inherits list and code type (GH-318)
+IN:
+ <yatt:my l:list="1..3" c:code>[c]</yatt:my>
+ <yatt:my m=l d=c/>
+ &yatt:m[1]; &yatt:d();
+OUT:
+ 2 [c]
+
+TITLE: my bareword inherits code type with arguments (GH-318)
+IN:
+ <yatt:foo><:yatt:row>[&yatt:x;]</:yatt:row></yatt:foo>
+ 
+ <!yatt:widget foo row=[code x]>
+ <yatt:my r=row/>
+ <yatt:r x=3/>&yatt:r(4);
+OUT:
+ [3][4]
+ 
+
+TITLE: destructuring bind from bareword list variable (GH-318)
+IN:
+ <yatt:my l:list="1..4"/>
+ <yatt:my [x y :::z]=l />
+ &yatt:x; &yatt:y; &yatt:z[1];
+OUT:
+ 1 2 4
+
+TITLE: destructuring bind from unknown bareword is an error (GH-318)
+IN:
+ <yatt:my [x y]=nosuch />
+ERROR: ^No such variable 'nosuch' for <yatt:my \[x y\]=nosuch>
+
+TITLE: block bareword refers to variable, let* (GH-318)
+IN:
+ <!yatt:args foo="?F">
+ <yatt:block x=foo y=x>&yatt:y;</yatt:block>
+OUT:
+ F
+
+TITLE: block bareword of unknown variable is an error (GH-318)
+IN:
+ <yatt:block x=foo>&yatt:x;</yatt:block>
+ERROR: ^No such variable 'foo' for <yatt:block x=foo>
+
+TITLE: my bareword can not refer to itself (GH-318)
+IN:
+ <yatt:my x=x/>
+ERROR: ^No such variable 'x' for <yatt:my x=x>
+
+TITLE: my bareword type mismatch for code (GH-318)
+IN:
+ <!yatt:args foo>
+ <yatt:my c:code=foo/>
+ERROR: ^Type mismatch for variable 'c': expected code, but 'foo' is text
+
+TITLE: my number is not a bareword (GH-318)
+IN:
+ <yatt:my x=0 y=x/>[&yatt:y;]
+OUT:
+ [0]
