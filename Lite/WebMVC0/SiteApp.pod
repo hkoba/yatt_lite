@@ -115,6 +115,36 @@ access logs, they now reproduce only C<QUERY_STRING>-derived
 parameters when the request has a body. Set this option to 1 to
 restore the old merged behavior.
 
+=head2 compat_my_bareword
+
+(Compatibility option) Before GH-318, a bareword rvalue of
+C<< <yatt:my> >> (and C<< <yatt:block> >>) like C<< <yatt:my x=foo/> >>
+was treated as a string C<"foo">. Now it refers to the variable C<foo>,
+like arguments of widget calls do, and raises an error if there is no
+such variable. Set this option to restore the old behavior.
+In any of the following modes, variables are never looked up for barewords.
+
+=over 4
+
+=item C<allow>
+
+Barewords are silently treated as strings.
+
+=item C<warn>
+
+Barewords are treated as strings, with a warning (via C<warn>)
+which has the file name and line number of the template.
+Warnings are emitted when the template is compiled.
+
+=item CODE reference
+
+Barewords are treated as strings, and the closure is called with a
+L<YATT::Lite::Error> object (not raised) which describes the warning
+(C<< $err->reason >>, C<< $err->{tmpl_file} >>, C<< $err->{tmpl_line} >>).
+The closure can log it, collect it, or C<die> to make it an error.
+
+=back
+
 =head2 pagevars
 
 Package name of the I<pagevars module>, which defines per-page
