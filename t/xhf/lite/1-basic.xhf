@@ -4,6 +4,7 @@
 
 # Rest of this file is series of tests.
 TITLE: toplevel template
+ONLY: perl
 TAG: pi
 IN:
  <h2>Hello <?perl= 'world!'?></h2>
@@ -11,6 +12,7 @@ OUT:
  <h2>Hello world!</h2>
 
 TITLE: syntax error
+ONLY: perl
 FILE: synerr.html
 IN:
  <!perl:bar>
@@ -27,6 +29,7 @@ IN: <yatt:nodecl/>
 OUT: foo bar baz
 
 TITLE: one template, bodyless, with entities.
+ONLY: perl
 IN:
  <!yatt:args x y>
  <yatt:hello x y/>world!
@@ -44,6 +47,7 @@ OUT:
  world!
 
 TITLE: one template, with body
+ONLY: perl
 IN:
  <!yatt:args x y>
  <yatt:hello x y>world!</yatt:hello>
@@ -138,6 +142,17 @@ OUT:
  </body>
  </html>
 # XXX: 改行に不満あり
+OUT[js]:
+ <html>
+   <head>
+     <title>foobar</title>
+   </head>
+ <body>
+   <h2>foobar</h2>
+   Hello world!
+ 
+ </body>
+ </html>
 
 TITLE: required arg !
 IN:
@@ -173,6 +188,8 @@ PARAM[
 ]
 OUT:
  <h2>xval and 8</h2>
+OUT[js]:
+ <h2>xval and 0</h2>
 
 PARAM[
 - foo
@@ -321,6 +338,7 @@ OUT:
  
 
 TITLE: entvar:list
+ONLY: perl
 IN:
  <yatt:foo x="3 .. 6, 'seven'"/>
  <!yatt:widget foo x=list>
@@ -449,13 +467,14 @@ IN:
 ERROR: Unknown arg 'y'
 
 TITLE: Unknown variable: html
+ONLY: perl
 IN:
  <!yatt:args x=html>
  <?perl= $x ?>
 ERROR: Global symbol "\$x" requires explicit package name (\(did you forget[^\)]+\) )?at \S+ line 2[\.,]
 
 
-TITLE: valueless bool arg -> 1
+TITLE: valueless bool arg
 IN:
  <yatt:foo x/>
  <!yatt:widget foo x=bool>
@@ -463,14 +482,20 @@ IN:
 OUT:
  1
  
+OUT[js]:
+ true
+ 
 
-TITLE: valueless flag arg -> 1
+TITLE: valueless flag arg
 IN:
  <yatt:foo x/>
  <!yatt:widget foo x=flag>
  &yatt:x;
 OUT:
  1
+ 
+OUT[js]:
+ true
  
 
 TITLE: valueless value for value => error.
@@ -716,6 +741,7 @@ ERROR: Invalid text expression for variable 'mycode': print \$CON 'bar'
 
 
 TITLE: suppressed implicit default part
+ONLY: perl
 IN:
  |
  FOO
@@ -829,3 +855,125 @@ IN:
  <!yatt:widget foo row=[code]>
  <yatt:row 1/>
 ERROR: Too many arguments for widget <yatt:row>
+
+
+# Items below are added when the test is shared with yatt-js.
+# They are at the end, so that numbering of files (f%d.yatt) above is kept.
+
+TITLE: syntax error (yatt namespace)
+FILE: synerr_yatt.html
+IN:
+ <!yatt:bar>
+ <!yatt:widget bar>bar
+ <!yatt:widget baz>baz
+ERROR: ^Unknown declarator \(<!yatt:bar >\)
+
+TITLE: entvar:list (without range operator)
+IN:
+ <yatt:foo x="3,4,5,6, 'seven'"/>
+ <!yatt:widget foo x=list>
+ <h2>&yatt:x[0];-&yatt:x[2];-&yatt:x[4];</h2>
+OUT:
+ <h2>3-5-seven</h2>
+ 
+
+TITLE: one template, bodyless, with entities (entity in js)
+ONLY: js
+IN:
+ <!yatt:args x y>
+ <yatt:hello x y/>world!
+ 
+ <!yatt:entity mul x y>
+ return x * y;
+ <!yatt:widget hello x y>
+ <h2>Hello</h2>
+ &yatt:x; x &yatt:y; = &yatt:mul(:x,:y);
+PARAM[
+- 3
+- 8
+]
+OUT:
+ <h2>Hello</h2>
+ 3 x 8 = 24
+ world!
+
+TITLE: one template, with body (entity in js)
+ONLY: js
+IN:
+ <!yatt:args x y>
+ <yatt:hello x y>world!</yatt:hello>
+ 
+ <!yatt:widget hello x y
+  --
+   You can write comments here.
+  --
+ >
+ <h2>Hello <yatt:body/></h2>
+ &yatt:x; x &yatt:y; = &yatt:mul(:x,:y);
+ <!yatt:entity mul x y>
+ return x * y;
+PARAM[
+- 8
+- 3
+]
+OUT:
+ <h2>Hello world!</h2>
+ 8 x 3 = 24
+ 
+
+TITLE: putargs: duplicate argument between named and positional
+IN:
+ <yatt:foo x=3 "str"/>
+ 
+ <!yatt:widget foo x y>
+ <h2>&yatt:x;&yatt:y;</h2>
+ERROR: Duplicate arg 'x'
+ERROR[js]: Duplicate argument: x
+
+TITLE: putargs: spread(:::) in argument value is rejected
+IN:
+ <yatt:foo x=:::y/>
+ 
+ <!yatt:widget foo x>
+ <h2>&yatt:x;</h2>
+ERROR: argument ':::y' requires value expression like '=\.\.\.'
+ERROR[js]: spread\(:::\) is useless here
+
+TITLE: putargs: passing unknown variable by name raises error
+IN:
+ <yatt:foo x/>
+ 
+ <!yatt:widget foo x>
+ <h2>&yatt:x;</h2>
+ERROR: argument 'x' requires value expression like '=\.\.\.'
+ERROR[js]: No such variable x
+
+TITLE: putargs: nest as argument value is not implemented (yet)
+TODO[perl]: nest を引数値に渡すと内部エラー（Unknown node type）になる
+IN:
+ <yatt:foo ["a" "b"]/>
+ 
+ <!yatt:widget foo x>
+ <h2>&yatt:x;</h2>
+ERROR: Not implemented yet
+
+TITLE: putargs: bare boolean flag
+IN:
+ <yatt:foo flag/>
+ 
+ <!yatt:widget foo flag=boolean>
+ <h2>&yatt:flag;</h2>
+OUT:
+ <h2>1</h2>
+ 
+OUT[js]:
+ <h2>true</h2>
+ 
+
+TITLE: base loop
+FILE: base_loop.yatt
+TODO: <!yatt:base> の自己参照を検出できない
+IN:
+ <!yatt:base file="base_loop.yatt">
+ This should raise error
+ERROR: <!yatt:base> points to itself!
