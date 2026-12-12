@@ -151,6 +151,16 @@ sub entity_concat {
   join '', @_;
 }
 
+#
+# Portable test of definedness. Templates shared with other target languages
+# (yatt-js etc.) use this instead of perl's `defined`.
+# Returns 1 or 0 (not ''), so that the result is visible when printed.
+#
+sub entity_defined {
+  my ($this, $val) = @_;
+  defined $val ? 1 : 0;
+}
+
 sub entity_coalesce {
   my $this = shift;
   foreach my $str (@_) {

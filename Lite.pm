@@ -52,6 +52,7 @@ use YATT::Lite::MFields qw/_YATT
               body_argument_type
 	      prefer_call_for_entity
 	      no_conditional_call
+              compat_my_bareword
               allow_bare_entity_in_decl
               no_chdir
               pagevars
@@ -365,6 +366,19 @@ sub cut_ext {
 sub finalize_connection {}
 
 #========================================
+# (Compatibility option) <yatt:my x=foo> の bareword を旧来どおり
+# 文字列として扱う (GH-318)。値は偽 / allow / warn / CODE のいずれか。
+#========================================
+sub configure_compat_my_bareword {
+  (my MY $self, my $value) = @_;
+  if ($value and ref $value ne 'CODE' and $value !~ /^(?:allow|warn)\z/) {
+    croak "Invalid value for compat_my_bareword"
+      . " (must be one of false, 'allow', 'warn' or CODE): $value";
+  }
+  $self->{compat_my_bareword} = $value;
+}
+
+#========================================
 # Output encoding. Used in scripts/yatt*
 #========================================
 sub fconfigure_encoding {
@@ -440,6 +454,7 @@ sub _cf_delegates {
      body_argument_type
      prefer_call_for_entity
      no_conditional_call
+     compat_my_bareword
      allow_bare_entity_in_decl
      pagevars
      argmacro

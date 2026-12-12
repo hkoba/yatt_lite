@@ -140,6 +140,8 @@ use YATT::Lite::MFields
     (doc => ":name is interpreted as call if appropriate")]
  , [no_conditional_call =>
     (doc => "Disable conditional call (if=/unless= in widget call arguments)")]
+ , [compat_my_bareword =>
+    (doc => "(Compatibility option) Treat bareword rvalue of <yatt:my x=foo> as a string like before, instead of a reference to the variable foo. allow: silently, warn: with warning, CODE: warning is passed to the closure")]
 );
 
 use YATT::Lite::Util::AsBase qw/-as_base import/;
@@ -1295,6 +1297,7 @@ sub _cf_delegates {
      body_argument_type
      prefer_call_for_entity
      no_conditional_call
+     compat_my_bareword
      allow_bare_entity_in_decl
      no_chdir
      pagevars

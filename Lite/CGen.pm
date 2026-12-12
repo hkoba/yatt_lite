@@ -19,6 +19,7 @@ use YATT::Lite::MFields qw/_curtmpl _curwidget _curtoks
 	      lcmsg_sink
 	      prefer_call_for_entity
 	      no_conditional_call
+	      compat_my_bareword
 	      pagevars
 			  /
   ;
@@ -180,6 +181,12 @@ sub generror_at {
   (my MY $self, my $ln) = splice @_, 0, 2;
   my %opts = ($self->_tmpl_file_line($ln // $self->{_curline}), callerinfo());
   $self->_error(\%opts, @_);
+}
+# generror_at の警告版。Error object を作るだけで raise しない (GH-318)。
+sub genwarning_at {
+  (my MY $self, my $ln) = splice @_, 0, 2;
+  my %opts = ($self->_tmpl_file_line($ln // $self->{_curline}), callerinfo());
+  $self->{vfs}->make_error(1, \%opts, @_);
 }
 sub _error {
   my MY $self = shift;

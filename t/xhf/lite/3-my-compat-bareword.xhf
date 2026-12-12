@@ -1,0 +1,43 @@
+# -*- coding: utf-8 -*-
+YATT_CONFIG[
+compat_my_bareword: allow
+]
+
+TITLE: compat_my_bareword: bareword is a string
+IN:
+ <yatt:my x=foo y='bar' z="baz"/>
+ &yatt:x; &yatt:y; &yatt:z;
+OUT:
+ foo bar baz
+
+TITLE: compat_my_bareword: variable of the same name is not referred
+IN:
+ <!yatt:args foo>
+ <yatt:my x=foo y=x/>
+ &yatt:x; &yatt:y;
+PARAM[
+- FOO
+]
+OUT:
+ foo x
+
+TITLE: compat_my_bareword: block
+IN:
+ <!yatt:args foo>
+ <yatt:block x=foo>&yatt:x;</yatt:block>
+PARAM[
+- FOO
+]
+OUT:
+ foo
+
+TITLE: compat_my_bareword: my body html
+IN:
+ <yatt:my x=foo y>
+   <h2>&yatt:x;</h2>
+ </yatt:my>
+ &yatt:y;
+OUT:
+ 
+   <h2>foo</h2>
+ 
