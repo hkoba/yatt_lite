@@ -17,6 +17,7 @@ OUT:
  foo bar baz
 
 TITLE: my scalar/list
+ONLY: perl
 IN:
  <yatt:my x:scalar=3 y:list='(&yatt:x;) x &yatt:x;'/>
  &yatt:x; &yatt:y[0]; &yatt:y[1]; &yatt:y[2];
@@ -160,6 +161,7 @@ OUT:
 
 
 TITLE: Wide char in my code
+ONLY: perl
 IN:
  <yatt:my x>
    <yatt:foreach my=c list='"\x{6f22}", "\x{5b57}"'>
@@ -175,6 +177,7 @@ OUT:
  
 
 TITLE: destructuring bind and spread operator
+ONLY: perl
 IN:
  <yatt:my [x y :::z]="1..8" />
  x=&yatt:x;
@@ -209,6 +212,7 @@ OUT:
 
 
 TITLE: [GH #181] initial value of my
+ONLY: perl
 IN:
  <yatt:my idx1="0" /><?perl= defined $idx1?>
  <yatt:my idx2=0 /><?perl= defined $idx2?>
@@ -349,6 +353,7 @@ IN:
 ERROR: Element <yatt:foo> is not allowed in expression
 
 TITLE: pi is not allowed in scalar my
+ONLY: perl
 IN: <yatt:my x:scalar><?perl= 1+1 ?></yatt:my>&yatt:x;
 ERROR: <\?perl \?> is not allowed in expression
 
@@ -390,6 +395,7 @@ OUT:
  a&lt;b
 
 TITLE: my bareword inherits list and code type (GH-318)
+ONLY: perl
 IN:
  <yatt:my l:list="1..3" c:code>[c]</yatt:my>
  <yatt:my m=l d=c/>
@@ -409,6 +415,7 @@ OUT:
  
 
 TITLE: destructuring bind from bareword list variable (GH-318)
+ONLY: perl
 IN:
  <yatt:my l:list="1..4"/>
  <yatt:my [x y :::z]=l />
@@ -449,3 +456,74 @@ IN:
  <yatt:my x=0 y=x/>[&yatt:y;]
 OUT:
  [0]
+
+# Language neutral variants of the items with ONLY: perl above.
+
+TITLE: my scalar/list (without repetition operator)
+IN:
+ <yatt:my x:scalar=3 y:list='&yatt:x;, &yatt:x;, &yatt:x;'/>
+ &yatt:x; &yatt:y[0]; &yatt:y[1]; &yatt:y[2];
+OUT:
+ 3 3 3 3
+
+TITLE: Wide char in my code (without escape sequence)
+IN:
+ <yatt:my x>
+   <yatt:foreach my=c list='"漢", "字"'>
+     &yatt:c;
+   </yatt:foreach>
+ </yatt:my>
+ &yatt:x;
+OUT:
+ 
+       漢
+     字
+ 
+ 
+
+TITLE: destructuring bind and spread operator (without range operator)
+IN:
+ <yatt:my [x y :::z]="1, 2, 3, 4, 5, 6, 7, 8" />
+ x=&yatt:x;
+ y=&yatt:y;
+ z=&yatt:z;
+OUT:
+ x=1
+ y=2
+ z=[
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+ ]
+ 
+
+TITLE: [GH #181] initial value of my (without <?perl?>)
+IN:
+ <yatt:my idx1="0" />[&yatt:idx1;]
+ <yatt:my idx2=0 />[&yatt:idx2;]
+ <yatt:my idx3:value="0" />[&yatt:idx3;]
+ <yatt:my idx4:value=0 />[&yatt:idx4;]
+OUT:
+ [0]
+ [0]
+ [0]
+ [0]
+
+TITLE: my bareword inherits list and code type (GH-318, without range operator)
+IN:
+ <yatt:my l:list="1, 2, 3" c:code>[c]</yatt:my>
+ <yatt:my m=l d=c/>
+ &yatt:m[1]; &yatt:d();
+OUT:
+ 2 [c]
+
+TITLE: destructuring bind from bareword list variable (GH-318, without range operator)
+IN:
+ <yatt:my l:list="1, 2, 3, 4"/>
+ <yatt:my [x y :::z]=l />
+ &yatt:x; &yatt:y; &yatt:z[1];
+OUT:
+ 1 2 4
