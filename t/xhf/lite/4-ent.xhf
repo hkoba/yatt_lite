@@ -474,3 +474,33 @@ OUT:
  
  {}
  
+
+
+# Return value of :defined() is checked only for perl,
+# because other target languages print boolean differently.
+
+TITLE: :defined(=undef) => 0
+ONLY: perl
+PARAM[
+]
+IN:
+ <!yatt:args x>
+ [&yatt:defined(:x);]
+OUT:
+ [0]
+
+TITLE: :defined(0) => 1
+ONLY: perl
+PARAM[
+- 0
+]
+OUT:
+ [1]
+
+TITLE: :defined((empty)) => 1
+ONLY: perl
+PARAM[
+- 
+]
+OUT:
+ [1]
