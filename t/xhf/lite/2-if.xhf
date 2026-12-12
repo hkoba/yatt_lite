@@ -65,6 +65,7 @@ OUT:
  
 
 TITLE: if elsif else
+ONLY: perl
 IN:
  <!yatt:args x>
  <h2>Hello</h2>
@@ -80,6 +81,7 @@ OUT:
  space!
  
 
+ONLY: perl
 PARAM[
 - 1
 ]
@@ -88,6 +90,7 @@ OUT:
  decades!
  
 
+ONLY: perl
 PARAM[
 - 2
 ]
@@ -97,6 +100,7 @@ OUT:
  
 
 TITLE: if elsif else, inline style.
+ONLY: perl
 IN:
  <!yatt:args x>
  <h2>Hello</h2>
@@ -109,6 +113,7 @@ OUT:
  space!
  
 
+ONLY: perl
 PARAM[
 - 1
 ]
@@ -117,6 +122,7 @@ OUT:
  decades!
  
 
+ONLY: perl
 PARAM[
 - 2
 ]
@@ -203,3 +209,67 @@ IN:
  <:yatt:else if="&yatt:body();"/>
  yes</yatt:if>
 ERROR: Syntax error, not allowed here:
+
+# Language neutral variants of the items with ONLY: perl above.
+# &yatt:defined(...); is the portable way to test definedness.
+
+TITLE: if elsif else (with &yatt:defined)
+IN:
+ <!yatt:args x>
+ <h2>Hello</h2>
+ <yatt:if "!&yatt:defined(:x);">
+ space!
+ <:yatt:else if="&yatt:x; >= 2"/>
+ world!
+ <:yatt:else/>
+ decades!
+ </yatt:if>
+OUT:
+ <h2>Hello</h2>
+ space!
+ 
+
+PARAM[
+- 1
+]
+OUT:
+ <h2>Hello</h2>
+ decades!
+ 
+
+PARAM[
+- 2
+]
+OUT:
+ <h2>Hello</h2>
+ world!
+ 
+
+TITLE: if elsif else, inline style. (with &yatt:defined)
+IN:
+ <!yatt:args x>
+ <h2>Hello</h2>
+ <yatt:if "!&yatt:defined(:x);">space!
+ <:yatt:else if="&yatt:x; >= 2"/>world!
+ <:yatt:else/>decades!
+ </yatt:if>
+OUT:
+ <h2>Hello</h2>
+ space!
+ 
+
+PARAM[
+- 1
+]
+OUT:
+ <h2>Hello</h2>
+ decades!
+ 
+
+PARAM[
+- 2
+]
+OUT:
+ <h2>Hello</h2>
+ world!
+ 
