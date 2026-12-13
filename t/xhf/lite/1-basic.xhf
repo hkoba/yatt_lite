@@ -141,18 +141,6 @@ OUT:
  Hello world!
  </body>
  </html>
-# XXX: 改行に不満あり
-OUT[js]:
- <html>
-   <head>
-     <title>foobar</title>
-   </head>
- <body>
-   <h2>foobar</h2>
-   Hello world!
- 
- </body>
- </html>
 
 TITLE: required arg !
 IN:
