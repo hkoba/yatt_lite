@@ -6,6 +6,7 @@ special_entities[
 ]
 
 TITLE: &yatt:dump();
+ONLY: perl
 IN:
  <!yatt:args x=list>
  &yatt:HTML(:dump(:x));
@@ -105,6 +106,7 @@ OUT:
 
 
 TITLE: entity in pi
+ONLY: perl
 IN:
  <!yatt:args x=list>
  <?perl= &yatt:join(-,:lexpand(:x));  ?>
@@ -229,6 +231,7 @@ OUT:
  
 
 TITLE: datetime
+ONLY: perl
 REQUIRE: DateTime
 IN:
  <!yatt:args>
@@ -362,6 +365,7 @@ OUT:
 
 
 TITLE: query_string(of,HASH,delete,[a,b])
+ONLY: perl
 IN:
  <yatt:my dict:value="{a => 'xxx', b => 'yyy', x => 'foo'}"/>
  &yatt:query_string(of,:dict,delete,[a,b]);
@@ -430,6 +434,7 @@ OUT:
 
 
 TITLE: Direct entity definitions in yatt
+ONLY: perl
 IN:
  <h2>&yatt:add(3,8);</h2>
  &yatt:mul(3,8);
@@ -442,7 +447,21 @@ OUT:
  24
 
 
+TITLE: Direct entity definitions in yatt (js)
+ONLY: js
+IN:
+ <h2>&yatt:add(3,8);</h2>
+ &yatt:mul(3,8);
+ <!yatt:entity add x y>
+ return Number(x) + Number(y)
+ <!yatt:entity mul x y>
+ return Number(x) * Number(y)
+OUT:
+ <h2>11</h2>
+ 24
+
 TITLE: Direct entity with $CON reference
+ONLY: perl
 CON_CLASS: YATT::Lite::WebMVC0::Connection
 IN:
  <h2>&yatt:foo();</h2>
@@ -463,12 +482,17 @@ IN:
  &yatt:val(1);
  &yatt:val();
  &yatt:val(foo,bar);
- &yatt:val(:val([]));
- &yatt:val(:val(:val({})));
 OUT:
  1
  
  foo
+
+TITLE: :val() of array and hash (printed in the form of Data::Dumper)
+ONLY: perl
+IN:
+ &yatt:val(:val([]));
+ &yatt:val(:val(:val({})));
+OUT:
  []
  
  {}
