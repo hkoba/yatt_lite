@@ -1,0 +1,3 @@
+<!yatt:args v="?v">
+Dear &yatt:v;
+Thanks, &yatt:v;.

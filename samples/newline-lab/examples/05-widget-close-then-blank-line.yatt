@@ -1,0 +1,10 @@
+<!yatt:args v="?v">
+<yatt:box>
+A
+</yatt:box>
+
+B
+&yatt:v;
+
+<!yatt:widget box>
+[<yatt:body/>]

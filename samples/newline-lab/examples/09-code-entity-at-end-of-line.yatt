@@ -1,0 +1,5 @@
+<yatt:mail><:yatt:name>Taro</:yatt:name></yatt:mail>
+
+<!yatt:widget mail name=code>
+Dear &yatt:name();
+Thanks.
