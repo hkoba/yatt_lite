@@ -44,6 +44,8 @@ Tcl/Tk (wish) が必要です。
     ./try.pl --also 案=LIBDIR FILE...
     NEWLINE_LAB_ALSO='案=LIBDIR' ./gui.tcl
 
+`--also` は繰り返し指定でき、`NEWLINE_LAB_ALSO` は `;` で区切って複数書けます。
+
 ## 例
 
 | ファイル | 見どころ |

@@ -10,6 +10,7 @@
 #
 # 変更案を試す時は、別の作業ツリーの YATT での出力を 3 つ目の枠に出せます:
 #   NEWLINE_LAB_ALSO='名前=/path/to/lib' ./gui.tcl     (/path/to/lib/YATT を使う)
+#   NEWLINE_LAB_ALSO='案A=/path/a;案B=/path/b' ./gui.tcl   (; で区切って複数)
 #
 #   Ctrl-Return  実行 (保存しない)
 #   Ctrl-s       保存して実行
@@ -24,12 +25,19 @@ array set ::desc {
     compat "従来の動作 (compat_newline_cut)"
     new    "新しい規則 (既定)"
 }
-set ::alsoLib ""
+array set ::alsoLib {}
 if {[info exists ::env(NEWLINE_LAB_ALSO)] && $::env(NEWLINE_LAB_ALSO) ne ""} {
-    set i [string first = $::env(NEWLINE_LAB_ALSO)]
-    set ::alsoLib [string range $::env(NEWLINE_LAB_ALSO) [expr {$i+1}] end]
-    lappend ::variants also
-    set ::desc(also) "[string range $::env(NEWLINE_LAB_ALSO) 0 [expr {$i-1}]] ($::alsoLib)"
+    # 「名前=LIBDIR」を ; で区切って、いくつでも
+    set n 0
+    foreach spec [split $::env(NEWLINE_LAB_ALSO) ";"] {
+        set spec [string trim $spec]
+        if {$spec eq ""} continue
+        set i [string first = $spec]
+        set v also[incr n]
+        set ::alsoLib($v) [string range $spec [expr {$i+1}] end]
+        lappend ::variants $v
+        set ::desc($v) [string range $spec 0 [expr {$i-1}]]
+    }
 }
 set ::showCode 0
 set ::showNl 1
@@ -40,7 +48,7 @@ set ::status ""
 array set ::raw {}
 
 wm title . "newline-lab"
-wm geometry . 1200x800
+wm geometry . 1500x850
 
 # ---- toolbar ----
 ttk::frame .tb -padding 4
@@ -173,8 +181,8 @@ proc runAll {} {
     writeFile $tmp [srcText]
     set t0 [clock milliseconds]
     foreach v $::variants {
-        if {$v eq "also"} {
-            set ::env(NEWLINE_LAB_LIB) $::alsoLib
+        if {[info exists ::alsoLib($v)]} {
+            set ::env(NEWLINE_LAB_LIB) $::alsoLib($v)
             set cmd [list perl $::tryPl --raw new]
         } else {
             unset -nocomplain ::env(NEWLINE_LAB_LIB)
