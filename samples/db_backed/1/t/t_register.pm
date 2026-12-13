@@ -103,8 +103,7 @@ END
       </td>
     </tr>
   </table>
-</form>    
-</div>
+</form>    </div>
 </center>
 </div>
 </div>
@@ -135,8 +134,7 @@ END
     <h2></h2>
   </div>
   <h2>Confirmation Email is Sent to you.</h2>
-  <a href="index.yatt">back</a>    
-</div>
+  <a href="index.yatt">back</a>    </div>
 </center>
 </div>
 </div>
@@ -187,8 +185,7 @@ please dispose this mail.
     <h2></h2>
   </div>
   <h2>Welcome! Your registration is successfully completed.</h2>
-  <a href="./">Top</a>    
-</div>
+  <a href="./">Top</a>    </div>
 </center>
 </div>
 </div>
