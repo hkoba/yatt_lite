@@ -1,0 +1,462 @@
+# -*- coding: utf-8 -*-
+# Newlines just after tags and entities (GH-326).
+#
+# - The newline just after a tag (element) is cut. Only one newline is cut.
+# - The newline just after an entity (&yatt:...;) is kept.
+#
+# 18-newline-after-tag-compat.xhf has the same items for compat_newline_cut.
+
+TITLE: if block then text
+IN:
+ <yatt:if "1">
+ A
+ </yatt:if>
+ B
+OUT:
+ A
+ B
+
+TITLE: widget call empty elem
+IN:
+ X
+ <yatt:foo/>
+ Y
+ <!yatt:widget foo>
+ F
+OUT:
+ X
+ F
+ Y
+
+TITLE: widget call inline
+IN:
+ X<yatt:foo/>
+ Y
+ <!yatt:widget foo>
+ F
+OUT:
+ XF
+ Y
+
+TITLE: widget call with body
+IN:
+ <yatt:foo>
+ body
+ </yatt:foo>
+ Z
+ <!yatt:widget foo>
+ [<yatt:body/>]
+OUT:
+ [body]
+ Z
+
+TITLE: my
+IN:
+ P
+ <yatt:my x="1"/>
+ A&yatt:x;
+OUT:
+ P
+ A1
+
+TITLE: if only newline
+IN:
+ S<yatt:if "1">
+ </yatt:if>E
+OUT:
+ S
+ E
+
+TITLE: if else
+IN:
+ <yatt:if "0">
+ A
+ <:yatt:else/>
+ B
+ </yatt:if>
+ C
+OUT:
+ B
+ C
+
+TITLE: indented if
+IN:
+ T
+   <yatt:if "1">
+   A
+   </yatt:if>
+ U
+OUT:
+ T
+   A
+   U
+
+TITLE: my last
+IN:
+ P
+ <yatt:my x="1"/>
+OUT:
+ P
+ 
+
+TITLE: close then empty elem
+IN:
+ <yatt:if "1">
+ A
+ </yatt:if>
+ <yatt:foo/>
+ E
+ <!yatt:widget foo>
+ F
+OUT:
+ A
+ F
+ E
+
+TITLE: if nested in body
+IN:
+ <yatt:bar>
+ <yatt:if "1">
+ A
+ </yatt:if>
+ </yatt:bar>
+ Z
+ <!yatt:widget bar>
+ [<yatt:body/>]
+OUT:
+ [A]
+ Z
+
+TITLE: space between entity and elem
+IN:
+ <!yatt:args v="?v">
+ X &yatt:v; <yatt:foo/>Y
+ <!yatt:widget foo>
+ F
+OUT:
+ X vF
+ Y
+
+TITLE: two newlines after empty elem
+IN:
+ <yatt:foo/>
+ 
+ Y
+ <!yatt:widget foo>
+ F
+OUT:
+ F
+ 
+ Y
+
+TITLE: inline body
+IN:
+ <yatt:bar>body</yatt:bar>|<yatt:bar>
+ body2</yatt:bar>|<yatt:bar>body3
+ </yatt:bar>|
+ <!yatt:widget bar>
+ [<yatt:body/>]
+OUT:
+ [body]
+ |[body2]
+ |[body3]
+ |
+
+TITLE: last newline after empty elem
+IN:
+ X
+ <yatt:foo/>
+ <!yatt:widget foo>
+ F
+OUT:
+ X
+ F
+ 
+
+TITLE: empty elem then entity
+IN:
+ <!yatt:args v="?v">
+ <yatt:foo/>
+ &yatt:v;
+ <!yatt:widget foo>
+ F
+OUT:
+ F
+ v
+
+TITLE: two empty elems
+IN:
+ <yatt:foo/>
+ <yatt:foo/>
+ <yatt:foo/><yatt:foo/>
+ <!yatt:widget foo>
+ F
+OUT:
+ F
+ F
+ F
+ F
+ 
+
+TITLE: body with two lines
+IN:
+ <yatt:bar>
+ a
+ b
+ </yatt:bar>
+ <!yatt:widget bar>
+ [<yatt:body/>]
+OUT:
+ [a
+ b]
+ 
+
+TITLE: body ends with elem
+IN:
+ <yatt:bar>
+ a
+ <yatt:foo/>
+ </yatt:bar>
+ <!yatt:widget bar>
+ [<yatt:body/>]
+ <!yatt:widget foo>
+ F
+OUT:
+ [a
+ F
+ ]
+ 
+
+TITLE: if in if
+IN:
+ <yatt:if "1">
+ <yatt:if "1">
+ A
+ </yatt:if>
+ </yatt:if>
+ Z
+OUT:
+ A
+ 
+ Z
+
+TITLE: close, text, then elem
+IN:
+ <yatt:if "1">
+ A
+ </yatt:if>
+ B
+ <yatt:foo/>
+ E
+ <!yatt:widget foo>
+ F
+OUT:
+ A
+ B
+ F
+ E
+
+TITLE: close, text, then entity
+IN:
+ <!yatt:args v="?v">
+ <yatt:if "1">
+ A
+ </yatt:if>
+ B
+ &yatt:v;
+OUT:
+ A
+ B
+ v
+
+TITLE: close, text only
+IN:
+ <yatt:if "1">
+ A
+ </yatt:if>
+ B
+ C
+OUT:
+ A
+ B
+ C
+
+TITLE: close then entity
+IN:
+ <!yatt:args v="?v">
+ <yatt:if "1">
+ A
+ </yatt:if>
+ &yatt:v;
+OUT:
+ A
+ v
+
+TITLE: close then indented elem
+IN:
+ <yatt:if "1">
+ A
+ </yatt:if>
+   <yatt:foo/>
+ E
+ <!yatt:widget foo>
+ F
+OUT:
+ A
+ F
+ E
+
+TITLE: blank line after </yatt:if> is kept
+IN:
+ <!yatt:args v="?v">
+ <yatt:if "1">
+ A
+ </yatt:if>
+ 
+ B
+ &yatt:v;
+OUT:
+ A
+ 
+ B
+ v
+
+TITLE: blank line after widget close tag is kept
+IN:
+ <!yatt:args v="?v">
+ <yatt:box>
+ A
+ </yatt:box>
+ 
+ B
+ &yatt:v;
+ 
+ <!yatt:widget box>
+ [<yatt:body/>]
+OUT:
+ [A]
+ 
+ B
+ v
+
+TITLE: newline after &yatt:body(); alone on a line
+IN:
+ <yatt:frame>
+ BODY
+ </yatt:frame>
+ 
+ <!yatt:widget frame>
+ <div>
+ &yatt:body();
+ </div>
+OUT:
+ <div>
+ BODY
+ </div>
+ 
+
+TITLE: newline after &yatt:body(); alone on a line, then entity
+IN:
+ <yatt:frame>
+ BODY
+ </yatt:frame>
+ 
+ <!yatt:widget frame v="?v">
+ <div>
+ &yatt:body();
+ </div>
+ &yatt:v;
+OUT:
+ <div>
+ BODY
+ </div>
+ v
+ 
+
+TITLE: newline after indented &yatt:body();
+IN:
+ <yatt:frame>
+ BODY
+ </yatt:frame>
+ 
+ <!yatt:widget frame>
+ <div>
+   &yatt:body();
+ </div>
+OUT:
+ <div>
+   BODY
+ </div>
+ 
+
+TITLE: newline after code entity at end of a line
+IN:
+ <yatt:mail><:yatt:name>Taro</:yatt:name></yatt:mail>
+ 
+ <!yatt:widget mail name=code>
+ Dear &yatt:name();
+ Thanks.
+OUT:
+ Dear Taro
+ Thanks.
+ 
+
+TITLE: newline after code entity at end of a line, then entity
+IN:
+ <yatt:mail><:yatt:name>Taro</:yatt:name></yatt:mail>
+ 
+ <!yatt:widget mail name=code v="?v">
+ Dear &yatt:name();
+ Thanks, &yatt:v;.
+OUT:
+ Dear Taro
+ Thanks, v.
+ 
+
+TITLE: newline after text entity at end of a line
+IN:
+ <!yatt:args v="?v">
+ Dear &yatt:v;
+ Thanks, &yatt:v;.
+OUT:
+ Dear v
+ Thanks, v.
+
+TITLE: foreach close, text only
+IN:
+ <yatt:foreach my=i list="1..2">
+ &yatt:i;
+ </yatt:foreach>
+ B
+ C
+OUT:
+ 1
+ 2
+ B
+ C
+
+TITLE: mail like template
+IN:
+ <!yatt:args name="?Taro" vip="?1">
+ &yatt:name; 様
+ 
+ <yatt:if "&yatt:vip;">
+ いつもご利用ありがとうございます。
+ </yatt:if>
+ 
+ ご注文を承りました。
+ <yatt:signature/>
+ 以上
+ 
+ <!yatt:widget signature>
+ -- 
+ YATT 商店
+OUT:
+ Taro 様
+ 
+ いつもご利用ありがとうございます。
+ 
+ ご注文を承りました。
+ -- 
+ YATT 商店
+ 以上
