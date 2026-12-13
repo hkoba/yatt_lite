@@ -500,7 +500,7 @@ OUT:
 
 TITLE: foreach close, text only
 IN:
- <yatt:foreach my=i list="1..2">
+ <yatt:foreach my=i list="1, 2">
  &yatt:i;
  </yatt:foreach>
  B
@@ -539,7 +539,7 @@ OUT:
 
 TITLE: tag at the end of foreach body
 IN:
- <yatt:foreach my=i list="1..2">
+ <yatt:foreach my=i list="1, 2">
  <yatt:row/>
  </yatt:foreach>
  Z
@@ -609,7 +609,7 @@ OUT:
 TITLE: indented </yatt:foreach>
 IN:
  <ul>
-   <yatt:foreach my=i list="1..2">
+   <yatt:foreach my=i list="1, 2">
      <li>&yatt:i;</li>
    </yatt:foreach>
  </ul>
@@ -661,7 +661,7 @@ OUT:
 TITLE: indented if in foreach
 IN:
  <ul>
-   <yatt:foreach my=i list="1..2">
+   <yatt:foreach my=i list="1, 2">
      <yatt:if "1">
        <li>&yatt:i;</li>
      </yatt:if>
