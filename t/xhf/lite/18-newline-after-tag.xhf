@@ -3,6 +3,9 @@
 #
 # - The newline just after a tag (element) is cut. Only one newline is cut.
 # - The newline just after an entity (&yatt:...;) is kept.
+# - Indent before a close tag (or <:yatt:else/>) is not printed. If that tag
+#   is followed by a newline, "indent + tag + newline" makes one newline.
+#   (</yatt:foreach> is an exception. Its indent is just dropped.)
 #
 # 18-newline-after-tag-compat.xhf has the same items for compat_newline_cut.
 
@@ -89,7 +92,8 @@ IN:
 OUT:
  T
    A
-   U
+ 
+ U
 
 TITLE: my last
 IN:
@@ -237,7 +241,6 @@ IN:
  Z
 OUT:
  A
- 
  Z
 
 TITLE: close, text, then elem
@@ -305,6 +308,74 @@ OUT:
  A
  F
  E
+
+TITLE: blank line after </yatt:if> is kept
+IN:
+ <!yatt:args v="?v">
+ <yatt:if "1">
+ A
+ </yatt:if>
+ 
+ B
+ &yatt:v;
+OUT:
+ A
+ 
+ B
+ v
+
+TITLE: blank line after widget close tag is kept
+IN:
+ <!yatt:args v="?v">
+ <yatt:box>
+ A
+ </yatt:box>
+ 
+ B
+ &yatt:v;
+ 
+ <!yatt:widget box>
+ [<yatt:body/>]
+OUT:
+ [A]
+ 
+ B
+ v
+
+TITLE: newline after text entity at end of a line
+IN:
+ <!yatt:args v="?v">
+ Dear &yatt:v;
+ Thanks, &yatt:v;.
+OUT:
+ Dear v
+ Thanks, v.
+
+TITLE: mail like template
+IN:
+ <!yatt:args name="?Taro" vip="?1">
+ &yatt:name; 様
+ 
+ <yatt:if "&yatt:vip;">
+ いつもご利用ありがとうございます。
+ </yatt:if>
+ 
+ ご注文を承りました。
+ <yatt:signature/>
+ 以上
+ 
+ <!yatt:widget signature>
+ -- 
+ YATT 商店
+OUT:
+ Taro 様
+ 
+ いつもご利用ありがとうございます。
+ 
+ ご注文を承りました。
+ -- 
+ YATT 商店
+ 以上
 
 TITLE: blank line after </yatt:if> is kept
 IN:
@@ -460,3 +531,162 @@ OUT:
  -- 
  YATT 商店
  以上
+
+TITLE: tag at the end of foreach body
+IN:
+ <yatt:foreach my=i list="1..2">
+ <yatt:row/>
+ </yatt:foreach>
+ Z
+ 
+ <!yatt:widget row>
+ R
+OUT:
+ R
+ R
+ Z
+
+TITLE: indented </yatt:if> then text
+IN:
+ T
+   <yatt:if "1">
+     A
+   </yatt:if>
+ U
+OUT:
+ T
+     A
+ 
+ U
+
+TITLE: indented <:yatt:else/> just after <yatt:body/>
+IN:
+ <yatt:frame>
+   <form>
+   </form>
+ </yatt:frame>
+ 
+ <!yatt:widget frame ok="?1">
+ <div>
+   <yatt:if "&yatt:ok;">
+     <yatt:body/>
+     <:yatt:else/>
+     <h2>Please login</h2>
+   </yatt:if>
+ </div>
+OUT:
+ <div>
+   <form>
+   </form>
+ </div>
+ 
+
+TITLE: indented close tag of widget call
+IN:
+ T
+   <yatt:box>
+     A
+   </yatt:box>
+ U
+ 
+ <!yatt:widget box>
+ [<yatt:body/>]
+OUT:
+ T
+ [    A
+ 
+ ]
+ U
+
+TITLE: indented </yatt:foreach>
+IN:
+ <ul>
+   <yatt:foreach my=i list="1..2">
+     <li>&yatt:i;</li>
+   </yatt:foreach>
+ </ul>
+OUT:
+ <ul>
+     <li>1</li>
+     <li>2</li>
+ </ul>
+
+TITLE: indented </yatt:if> then indented tag
+IN:
+ <!yatt:args is_confirm="?">
+ <div class="item">
+   <div class="submit">
+     <yatt:if "&yatt:is_confirm;">
+       <input type="submit" name="~back" value="Back"/>
+       <:yatt:else/>
+       <input type="submit" name="~confirm" value="Confirm"/>
+     </yatt:if>
+   </div>
+ </div>
+OUT:
+ <div class="item">
+   <div class="submit">
+       <input type="submit" name="~confirm" value="Confirm"/>
+ 
+   </div>
+ </div>
+
+TITLE: indented if else in mail like text
+IN:
+ <!yatt:args vip="?1">
+ お客様各位
+ 
+   <yatt:if "&yatt:vip;">
+     いつもご利用ありがとうございます。
+   <:yatt:else/>
+     はじめまして。
+   </yatt:if>
+ ご注文を承りました。
+OUT:
+ お客様各位
+ 
+     いつもご利用ありがとうございます。
+ 
+ ご注文を承りました。
+
+TITLE: indented if in foreach
+IN:
+ <ul>
+   <yatt:foreach my=i list="1..2">
+     <yatt:if "1">
+       <li>&yatt:i;</li>
+     </yatt:if>
+   </yatt:foreach>
+ </ul>
+OUT:
+ <ul>
+       <li>1</li>
+ 
+       <li>2</li>
+ 
+ </ul>
+
+TITLE: close tag at column 0 does not make a line
+IN:
+ T
+   <yatt:if "1">
+     A
+ </yatt:if>
+ U
+OUT:
+ T
+     A
+ U
+
+TITLE: indented </yatt:if> then text on the same line
+IN:
+ T
+   <yatt:if "1">
+     A
+   </yatt:if>X
+ U
+OUT:
+ T
+     A
+ X
+ U

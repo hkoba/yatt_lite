@@ -51,7 +51,8 @@ BODY:
  	</tr>
        </table>
      </form>
-   </div>
+ 
+ </div>
  </center>
  </div>
  </div>
@@ -83,14 +84,16 @@ BODY:
      <div class="login">
        <b>hkoba</b> | <a href="logout.ydo?nx=index.yatt">logout</a>
      </div>
-   <center>
+ 
+ <center>
  <div id="body">
    <div id="topnav">
      <h2>DB backed, member only site sample</h2>
    </div>
  
    Hello, hkoba!<br>
-     </div>
+ 
+ </div>
  </center>
  </div>
  </div>
@@ -151,7 +154,8 @@ BODY:
  	</tr>
        </table>
      </form>
-   </div>
+ 
+ </div>
  </center>
  </div>
  </div>
