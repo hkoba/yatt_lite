@@ -142,6 +142,8 @@ use YATT::Lite::MFields
     (doc => "Disable conditional call (if=/unless= in widget call arguments)")]
  , [compat_my_bareword =>
     (doc => "(Compatibility option) Treat bareword rvalue of <yatt:my x=foo> as a string like before, instead of a reference to the variable foo. allow: silently, warn: with warning, CODE: warning is passed to the closure")]
+ , [compat_newline_cut =>
+    (doc => "(Compatibility option) Cut newlines after tags and entities like before: the newline after code-type entity call is cut too, the one before the last text of a part is kept, and two newlines are cut after </yatt:if>")]
 );
 
 use YATT::Lite::Util::AsBase qw/-as_base import/;
@@ -1298,6 +1300,7 @@ sub _cf_delegates {
      prefer_call_for_entity
      no_conditional_call
      compat_my_bareword
+     compat_newline_cut
      allow_bare_entity_in_decl
      no_chdir
      pagevars

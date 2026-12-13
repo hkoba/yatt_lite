@@ -300,7 +300,11 @@ use YATT::Lite::Constants;
 	next;
       }
       if (ref $expr) {
-	$flush->(undef, sub { ("$$expr;", $self->cut_next_nl) }, $pad);
+	# 直後の改行を落とすのは要素だけ。 entity (&yatt:...;) の後は残す (GH-326)。
+	my $keep_nl = $node->[0] == TYPE_ENTITY && !$self->{compat_newline_cut};
+	$flush->(undef, sub {
+	  ("$$expr;", $keep_nl ? () : $self->cut_next_nl)
+	}, $pad);
       } else {
 	$flush->(undef, undef, $pad) if length $pad;
 	push @queue, $expr;
@@ -1153,7 +1157,8 @@ sub feed_arg_spec {
        ? sprintf($fmt, scalar $self->as_list(lexpand($guard))) : $fmt)
 	.'{'.$self->cut_next_nl.$self->as_print('}');
     } @arms;
-    \ join "", @expr, $self->cut_next_nl;
+    # </yatt:if> 直後の改行は as_print が落とす。ここでも落とすと二重になる (GH-326)。
+    \ join "", @expr, ($self->{compat_newline_cut} ? $self->cut_next_nl : ());
   }
 }
 
