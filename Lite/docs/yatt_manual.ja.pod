@@ -373,6 +373,54 @@ C<< </:yatt... >> 閉じタグを持つ形式です。
    </yatt:env>
 
 
+=head2 タグと entity の直後の改行
+X<newline>
+
+テンプレートを読みやすく書けるように、
+B<yatt のタグの直後の改行は出力されません>。
+開始タグ (C<< <yatt:foo> >>)、閉じタグ (C<< </yatt:foo> >>)、
+空要素 (C<< <yatt:foo/> >>) のどれでも同じです。
+
+   <yatt:if "&yatt:x;">
+   A
+   </yatt:if>
+   B
+
+これは (x が真なら) 次のように出力されます。
+
+   A
+   B
+
+落とす改行は一つだけです。空行を出力したいときは、空行をそのまま書いて下さい。
+
+   <yatt:if "&yatt:x;">
+   A
+   </yatt:if>
+
+   B
+
+(現在の制限: C<< <yatt:if> >> や C<< <yatt:foreach> >> の本体の最後がタグの場合、
+その直後の改行は残ります。)
+
+一方、B<entity (C<&yatt:...;>) の直後の改行は、そのまま出力されます>。
+C<code> 型の変数の呼び出し (C<&yatt:body();> など) でも同じです。
+
+   <!yatt:widget mail name=code>
+   Dear &yatt:name();
+   Thanks.
+
+従って、C<body> を呼び出す二つの書き方は、改行の扱いが違います。
+C<&yatt:body();> は行の中に埋め込む書き方で、直後の改行は残ります。
+C<< <yatt:body/> >> はタグなので、直後の改行は落ちます。
+
+(以前は、タグの直後の改行が後ろに何が有るかによって残ったり落ちたりし、
+C<code> 型の entity 呼び出しの直後の改行も落ちることが有りました。
+旧来の挙動が必要な場合は、互換オプション
+L<compat_newline_cut|YATT::Lite::WebMVC0::SiteApp/compat_newline_cut>
+を指定して下さい。
+新旧の出力を見比べる道具が F<samples/newline-lab/> に有ります。)
+
+
 =head1 BUILTIN Macro
 
 yatt のタグは widget の呼び出しだけではなく、
