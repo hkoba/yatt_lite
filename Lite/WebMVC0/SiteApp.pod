@@ -145,6 +145,47 @@ The closure can log it, collect it, or C<die> to make it an error.
 
 =back
 
+=head2 compat_newline_cut
+
+(Compatibility option) Since GH-326, the newline just after a yatt tag
+(C<< <yatt:foo> >>, C<< </yatt:foo> >>, C<< <yatt:foo/> >>) is always
+removed from the output (only one newline), and the newline just after
+an entity (C<&yatt:...;>) is always kept. Indent before a close tag
+(or C<< <:yatt:else/> >>) is not printed; if that tag is followed by a
+newline, "indent + tag + newline" makes one newline.
+Set this option to 1 to restore the old behavior, which is:
+
+=over 4
+
+=item *
+
+The newline just after a tag is kept, if only text follows it
+until the end of the widget (or page).
+
+=item *
+
+Two newlines are removed after C<< </yatt:if> >>, so a blank line
+written there disappears.
+
+=item *
+
+The newline just after a call of code type variable
+(C<&yatt:body();> etc.) is removed too, unless only text follows it.
+
+=item *
+
+Indent before a close tag is printed as is.
+
+=item *
+
+The newline just after a tag is kept, if the tag is the last thing
+in the body of C<< <yatt:if> >> or C<< <yatt:foreach> >>.
+
+=back
+
+This matters mostly for plain text outputs (email etc.).
+F<samples/newline-lab/> has a tool to compare outputs of both behaviors.
+
 =head2 pagevars
 
 Package name of the I<pagevars module>, which defines per-page

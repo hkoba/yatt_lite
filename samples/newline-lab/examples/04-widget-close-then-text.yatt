@@ -1,0 +1,8 @@
+<yatt:box>
+A
+</yatt:box>
+B
+C
+
+<!yatt:widget box>
+[<yatt:body/>]

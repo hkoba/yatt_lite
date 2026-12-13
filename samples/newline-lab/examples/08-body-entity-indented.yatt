@@ -1,0 +1,8 @@
+<yatt:frame>
+BODY
+</yatt:frame>
+
+<!yatt:widget frame>
+<div>
+  &yatt:body();
+</div>

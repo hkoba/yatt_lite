@@ -27,16 +27,12 @@ BODY:
  <div class="item">
  <label for="name">
      Your Name
-   </label><input type="text" id="name" name="name"  size="35" value="">
- 
- </div>
+   </label><input type="text" id="name" name="name"  size="35" value=""></div>
  
  <div class="item">
  <label for="email">
      E-Mail
-   </label><input type="text" id="email" name="email"  size="35" value="">
- 
- </div>
+   </label><input type="text" id="email" name="email"  size="35" value=""></div>
  
  <div class="item">
      <label>Gender</label>
@@ -45,7 +41,6 @@ BODY:
        <option value="1">Female</option>
        <option value="2">Male</option>
      </select>
-   
  
  </div>
  
@@ -108,20 +103,17 @@ BODY:
  	<td class="center"><input type="radio" name="fond_fruits" value="10" /></td>
        </tr>
      </table>
-   
  
  </div>
  
  <div class="item">
  <label for="message">
      Message
-   </label><textarea name="message" id="message"  rows="5"  cols="70"></textarea>
- 
- </div>
+   </label><textarea name="message" id="message"  rows="5"  cols="70"></textarea></div>
  
    <div class="submit">
        <input type="submit" name="~confirm" value="Confirm"/>
-     
+ 
    </div>
  </div>
  </form>
@@ -190,7 +182,6 @@ BODY:
    </label><div class="input">
  foo
  </div>
- 
  </div>
  
  <div class="item">
@@ -199,7 +190,6 @@ BODY:
    </label><div class="input">
  bar
  </div>
- 
  </div>
  
  <div class="item">
@@ -209,7 +199,6 @@ BODY:
        <option value="1">Female</option>
        <option value="2" selected>Male</option>
      </select>
-   
  
  </div>
  
@@ -272,7 +261,6 @@ BODY:
  	<td class="center"><input type="radio" name="fond_fruits" value="10" /></td>
        </tr>
      </table>
-   
  
  </div>
  
@@ -283,13 +271,12 @@ BODY:
  This is &lt;b&gt;test&lt;/b&gt;
  
  </div>
- 
  </div>
  
    <div class="submit">
        <input type="submit" name="~" value="Back"/>
        <input type="submit" name="!register" value="Proceed"/>
-       
+ 
    </div>
  </div>
  </form>
@@ -337,16 +324,12 @@ BODY:
  <div class="item">
  <label for="name">
      Your Name
-   </label><input type="text" id="name" name="name"  size="35" value="foo">
- 
- </div>
+   </label><input type="text" id="name" name="name"  size="35" value="foo"></div>
  
  <div class="item">
  <label for="email">
      E-Mail
-   </label><input type="text" id="email" name="email"  size="35" value="bar">
- 
- </div>
+   </label><input type="text" id="email" name="email"  size="35" value="bar"></div>
  
  <div class="item">
      <label>Gender</label>
@@ -355,7 +338,6 @@ BODY:
        <option value="1">Female</option>
        <option value="2" selected>Male</option>
      </select>
-   
  
  </div>
  
@@ -418,7 +400,6 @@ BODY:
  	<td class="center"><input type="radio" name="fond_fruits" value="10" /></td>
        </tr>
      </table>
-   
  
  </div>
  
@@ -426,13 +407,11 @@ BODY:
  <label for="message">
      Message
    </label><textarea name="message" id="message"  rows="5"  cols="70">This is &lt;b&gt;test&lt;/b&gt;
- </textarea>
- 
- </div>
+ </textarea></div>
  
    <div class="submit">
        <input type="submit" name="~confirm" value="Confirm"/>
-     
+ 
    </div>
  </div>
  </form>
@@ -502,7 +481,6 @@ BODY:
    </label><div class="input">
  foo
  </div>
- 
  </div>
  
  <div class="item">
@@ -511,7 +489,6 @@ BODY:
    </label><div class="input">
  bar
  </div>
- 
  </div>
  
  <div class="item">
@@ -521,7 +498,6 @@ BODY:
        <option value="1">Female</option>
        <option value="2" selected>Male</option>
      </select>
-   
  
  </div>
  
@@ -584,7 +560,6 @@ BODY:
  	<td class="center"><input type="radio" name="fond_fruits" value="10" /></td>
        </tr>
      </table>
-   
  
  </div>
  
@@ -595,13 +570,12 @@ BODY:
  This is &lt;b&gt;test&lt;/b&gt;
  
  </div>
- 
  </div>
  
    <div class="submit">
        <input type="submit" name="~" value="Back"/>
        <input type="submit" name="!register" value="Proceed"/>
-       
+ 
    </div>
  </div>
  </form>

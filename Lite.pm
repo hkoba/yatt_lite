@@ -53,6 +53,7 @@ use YATT::Lite::MFields qw/_YATT
 	      prefer_call_for_entity
 	      no_conditional_call
               compat_my_bareword
+              compat_newline_cut
               allow_bare_entity_in_decl
               no_chdir
               pagevars
@@ -455,6 +456,7 @@ sub _cf_delegates {
      prefer_call_for_entity
      no_conditional_call
      compat_my_bareword
+     compat_newline_cut
      allow_bare_entity_in_decl
      pagevars
      argmacro

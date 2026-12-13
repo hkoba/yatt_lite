@@ -1,0 +1,7 @@
+<!yatt:args v="?v">
+<yatt:if "1">
+A
+</yatt:if>
+
+B
+&yatt:v;

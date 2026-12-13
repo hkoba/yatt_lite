@@ -1,0 +1,7 @@
+<yatt:foreach my=i list="1..2">
+<yatt:row/>
+</yatt:foreach>
+Z
+
+<!yatt:widget row>
+R

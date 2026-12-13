@@ -1,0 +1,10 @@
+<!yatt:args is_confirm="?">
+<div class="item">
+  <div class="submit">
+    <yatt:if "&yatt:is_confirm;">
+      <input type="submit" name="~back" value="Back"/>
+      <:yatt:else/>
+      <input type="submit" name="~confirm" value="Confirm"/>
+    </yatt:if>
+  </div>
+</div>

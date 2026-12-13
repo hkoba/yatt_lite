@@ -1,0 +1,14 @@
+<!yatt:args name="?Taro" vip="?1">
+&yatt:name; 様
+
+<yatt:if "&yatt:vip;">
+いつもご利用ありがとうございます。
+</yatt:if>
+
+ご注文を承りました。
+<yatt:signature/>
+以上
+
+<!yatt:widget signature>
+-- 
+YATT 商店

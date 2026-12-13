@@ -1,0 +1,5 @@
+<ul>
+  <yatt:foreach my=i list="1..2">
+    <li>&yatt:i;</li>
+  </yatt:foreach>
+</ul>

@@ -258,6 +258,16 @@ use YATT::Lite::Constants;
     push @{$self->{_curtoks}}, @$localtoks if $localtoks;
     local $self->{_needs_escaping} = 1;
     my (@result, @queue) = '';
+    # 要素の本体 (if の各節、foreach の本体、widget 呼び出しの body) を
+    # 生成中か。入れ子の as_print には引き継がない。
+    my ($body_mode, $close_nl) = do {
+      my @mode = $self->{compat_newline_cut} ? ()
+	: @$self{qw(_body_mode _close_nl)};
+      @mode;
+    };
+    local $self->{_body_mode};
+    local $self->{_close_nl};
+    my $at_bol = 0; # 直前が (出力した、または落とした) 改行か
     # curline は queue 詰めの外側で操作する。
     # $last は一回だけ出力するように、undef が必要。
     my $flush = sub {
@@ -281,8 +291,17 @@ use YATT::Lite::Constants;
           ) {
           next;
         }
+	# 閉じタグ (や <:yatt:else/>) の前の、行頭からの字下げは出力しない。
+	# その閉じタグの直後が改行なら、「字下げ + 閉じタグ + 改行」を
+	# 一つの改行として出力する (GH-326)。
+	if ($body_mode and $at_bol and not @{$self->{_curtoks}}
+	    and $node =~ /^[\ \t]+\z/) {
+	  push @queue, q{"\n"} if $close_nl;
+	  next;
+	}
 	# text node の末尾が改行で終わっている場合、 明示的に "\n" を生成する
 	my $has_nl = $node =~ s/\r?\n\Z//s;
+	$at_bol = $has_nl ? 1 : 0;
 	push @queue, qtext($node) if $node ne ''; # 削ったら空になるかも。
 	$self->{_curline} += numLines($node);
 	$self->{_curline}++ if $has_nl;
@@ -294,17 +313,29 @@ use YATT::Lite::Constants;
       my $pad = $self->sync_curline($node->[NODE_LNO]) // '';
       my $sub = $DISPATCH[$node->[0]]
 	or die $self->generror("Unknown node type: %d", $node->[0]);
+      # この要素の (閉じ) タグの直後が改行か。本体を生成する側が参照する。
+      local $self->{_elem_nl_follows}
+	= (@{$self->{_curtoks}} and not ref $self->{_curtoks}[0]
+	   and $self->{_curtoks}[0] =~ /^\r?\n/) ? 1 : 0;
       my $expr = $sub->($self, $node);
       unless (defined $expr) {
-	push @result, $self->cut_next_nl;
+	push @result, my @nl = $self->cut_next_nl($body_mode);
+	$at_bol = 1 if @nl;
 	next;
       }
       if (ref $expr) {
-	$flush->(undef, sub { ("$$expr;", $self->cut_next_nl) }, $pad);
+	# 直後の改行を落とすのは要素だけ。 entity (&yatt:...;) の後は残す (GH-326)。
+	my $keep_nl = $node->[0] == TYPE_ENTITY && !$self->{compat_newline_cut};
+	$flush->(undef, sub {
+	  my @nl = $keep_nl ? () : $self->cut_next_nl($body_mode);
+	  $at_bol = @nl ? 1 : 0;
+	  ("$$expr;", @nl)
+	}, $pad);
       } else {
 	$flush->(undef, undef, $pad) if length $pad;
 	push @queue, $expr;
 	$flush->() if $expr =~ /\n/;
+	$at_bol = 0;
       }
       # Following can remove trailing newline from </yatt:foreach>,
       # but it affects all of yatt tags.
@@ -564,6 +595,10 @@ use YATT::Lite::Constants;
         die $self->generror(q{expr argument '%s' can't be given as an element}
                              , $formal->varname);
       }
+      # body の最後が閉じタグに接している時だけ、閉じタグの前の字下げを調べる
+      local $self->{_body_mode} = ($body and $arg == $body) ? 1 : 0;
+      local $self->{_close_nl} = ($self->{_body_mode} and not lexpand($foot))
+	? $self->{_elem_nl_follows} : 0;
       push @argExpr, ", ", $self->as_cast_to($formal, $expr);
     }
 
@@ -1145,15 +1180,25 @@ sub feed_arg_spec {
       };
       push @arms, [$fmt, $guard, lexpand($arg->[NODE_VALUE])]
     }
+    my $elem_nl_follows = $self->{_elem_nl_follows};
+    my $armno = 0;
     my @expr = map {
       my ($fmt, $guard, @body) = @$_;
+      # この節を閉じるタグ (<:yatt:else/> か </yatt:if>) の直後が改行か
+      my $next = $arms[++$armno];
+      my $close_nl = $next
+	? (defined $next->[2] && !ref $next->[2] && $next->[2] =~ /^\r?\n/)
+	: $elem_nl_follows;
       local $self->{_scope} = $self->mkscope({}, $self->{_scope});
       local $self->{_curtoks} = [@body];
+      local $self->{_body_mode} = 1;
+      local $self->{_close_nl} = $close_nl ? 1 : 0;
       (defined $guard
        ? sprintf($fmt, scalar $self->as_list(lexpand($guard))) : $fmt)
 	.'{'.$self->cut_next_nl.$self->as_print('}');
     } @arms;
-    \ join "", @expr, $self->cut_next_nl;
+    # </yatt:if> 直後の改行は as_print が落とす。ここでも落とすと二重になる (GH-326)。
+    \ join "", @expr, ($self->{compat_newline_cut} ? $self->cut_next_nl : ());
   }
 }
 
@@ -1536,6 +1581,10 @@ sub take_spread_name {
     local $self->{yatt_no_last_newline} = 0;
 
     local $self->{_scope} = $self->mkscope(\%local, $self->{_scope});
+    # </yatt:foreach> の前の字下げは上で捨てている。
+    # 繰り返しごとに改行が出ては困るので、改行には置き換えない。
+    local $self->{_body_mode} = 1;
+    local $self->{_close_nl} = 0;
     $statements .= $self->as_print('}');
 
     if ($opts and $opts->{fragment}) {

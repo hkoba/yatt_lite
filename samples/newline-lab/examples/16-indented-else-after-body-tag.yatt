@@ -1,0 +1,13 @@
+<yatt:frame>
+  <form>
+  </form>
+</yatt:frame>
+
+<!yatt:widget frame ok="?1">
+<div>
+  <yatt:if "&yatt:ok;">
+    <yatt:body/>
+    <:yatt:else/>
+    <h2>Please login</h2>
+  </yatt:if>
+</div>

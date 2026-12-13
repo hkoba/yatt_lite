@@ -103,7 +103,7 @@ END
       </td>
     </tr>
   </table>
-</form>    
+</form>
 </div>
 </center>
 </div>
@@ -135,7 +135,7 @@ END
     <h2></h2>
   </div>
   <h2>Confirmation Email is Sent to you.</h2>
-  <a href="index.yatt">back</a>    
+  <a href="index.yatt">back</a>
 </div>
 </center>
 </div>
@@ -181,13 +181,14 @@ please dispose this mail.
     <div class="login">
       <b>hkoba</b> | <a href="logout.ydo?nx=register.yatt">logout</a>
     </div>
-  <center>
+
+<center>
 <div id="body">
   <div id="topnav">
     <h2></h2>
   </div>
   <h2>Welcome! Your registration is successfully completed.</h2>
-  <a href="./">Top</a>    
+  <a href="./">Top</a>
 </div>
 </center>
 </div>
