@@ -16,6 +16,7 @@ use YATT::Lite::MFields qw/_curtmpl _curwidget _curtoks
 	      yatt_no_last_newline
 	      vfs parser sink
 	      _scope
+	      _body_mode _close_nl _elem_nl_follows
 	      lcmsg_sink
 	      prefer_call_for_entity
 	      no_conditional_call
@@ -217,14 +218,21 @@ sub sync_curline {
 # <!yatt:widget ...> や <yatt:call ...> の直後の改行を,
 # ソース上のみの(出力しない)改行に変換する。
 sub cut_next_nl {
-  my MY $self = shift;
+  (my MY $self, my $cut_last) = @_;
   my $toks = $self->{_curtoks};
+  # パーサが残した空文字列の token は、改行を探す邪魔になるので読み飛ばす。
+  unless ($self->{compat_newline_cut}) {
+    shift @$toks while $toks and @$toks
+      and not ref $toks->[0] and $toks->[0] eq '';
+  }
   # undef は返したくないので。
   return wantarray ? () : ''
     unless $toks and @$toks and not ref $toks->[0];
   if ($toks->[0] =~ /^\r?\n$/) {
+    # 最後の一個の改行は、残す。これは "}\n" のため。
+    # ただし $cut_last の時 (if/foreach の本体の、最後のタグの直後) は落とす (GH-326)。
     return wantarray ? () : ''
-      if @$toks == 1; # 最後の一個の改行は、残す。これは "}\n" のため
+      if @$toks == 1 and not $cut_last;
     $self->{_curline}++;
     return shift @$toks;
   }

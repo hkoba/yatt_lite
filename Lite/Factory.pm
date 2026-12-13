@@ -143,7 +143,7 @@ use YATT::Lite::MFields
  , [compat_my_bareword =>
     (doc => "(Compatibility option) Treat bareword rvalue of <yatt:my x=foo> as a string like before, instead of a reference to the variable foo. allow: silently, warn: with warning, CODE: warning is passed to the closure")]
  , [compat_newline_cut =>
-    (doc => "(Compatibility option) Cut newlines after tags and entities like before: the newline after code-type entity call is cut too, the one before the last text of a part is kept, and two newlines are cut after </yatt:if>")]
+    (doc => "(Compatibility option) Cut newlines after tags and entities like before: the newline after code-type entity call is cut too, the one before the last text of a part is kept, two newlines are cut after </yatt:if>, and indent before a close tag is printed")]
 );
 
 use YATT::Lite::Util::AsBase qw/-as_base import/;
