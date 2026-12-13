@@ -1,0 +1,9 @@
+<!yatt:args vip="?1">
+お客様各位
+
+  <yatt:if "&yatt:vip;">
+    いつもご利用ありがとうございます。
+  <:yatt:else/>
+    はじめまして。
+  </yatt:if>
+ご注文を承りました。
