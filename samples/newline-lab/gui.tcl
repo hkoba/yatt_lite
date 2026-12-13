@@ -7,6 +7,10 @@
 # 左の一覧で examples/*.yatt を選ぶと、上にテンプレート、下に
 # 従来の動作 (compat_newline_cut) と新しい規則 (既定) の出力が並びます。
 # テンプレートはその場で編集できます。
+#
+# 変更案を試す時は、別の作業ツリーの YATT での出力を 3 つ目の枠に出せます:
+#   NEWLINE_LAB_ALSO='名前=/path/to/lib' ./gui.tcl     (/path/to/lib/YATT を使う)
+#
 #   Ctrl-Return  実行 (保存しない)
 #   Ctrl-s       保存して実行
 
@@ -19,6 +23,13 @@ set ::variants {compat new}
 array set ::desc {
     compat "従来の動作 (compat_newline_cut)"
     new    "新しい規則 (既定)"
+}
+set ::alsoLib ""
+if {[info exists ::env(NEWLINE_LAB_ALSO)] && $::env(NEWLINE_LAB_ALSO) ne ""} {
+    set i [string first = $::env(NEWLINE_LAB_ALSO)]
+    set ::alsoLib [string range $::env(NEWLINE_LAB_ALSO) [expr {$i+1}] end]
+    lappend ::variants also
+    set ::desc(also) "[string range $::env(NEWLINE_LAB_ALSO) 0 [expr {$i-1}]] ($::alsoLib)"
 }
 set ::showCode 0
 set ::showNl 1
@@ -162,7 +173,13 @@ proc runAll {} {
     writeFile $tmp [srcText]
     set t0 [clock milliseconds]
     foreach v $::variants {
-        set cmd [list perl $::tryPl --raw $v]
+        if {$v eq "also"} {
+            set ::env(NEWLINE_LAB_LIB) $::alsoLib
+            set cmd [list perl $::tryPl --raw new]
+        } else {
+            unset -nocomplain ::env(NEWLINE_LAB_LIB)
+            set cmd [list perl $::tryPl --raw $v]
+        }
         if {$::showCode} { lappend cmd -s }
         lappend cmd $tmp
         if {[string trim $::args] ne ""} { lappend cmd -- {*}$::args }
@@ -172,6 +189,7 @@ proc runAll {} {
             set ::raw($v) $out
         }
     }
+    unset -nocomplain ::env(NEWLINE_LAB_LIB)
     file delete $tmp
     redisplay
     set mod [expr {[.src.f.t edit modified] ? " (未保存の編集あり)" : ""}]
